@@ -1,11 +1,21 @@
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, lazy, useEffect, useMemo, useState } from "react"
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { CategoryDonut, DailyBars, TrendChart } from "@/components/finance/charts"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatMoney, formatMonth } from "@/lib/format"
+
+// Charts load after the page shell paints, keeping Recharts off the critical path.
+const TrendChart = lazy(() =>
+  import("@/components/finance/charts").then((module) => ({ default: module.TrendChart })),
+)
+const CategoryDonut = lazy(() =>
+  import("@/components/finance/charts").then((module) => ({ default: module.CategoryDonut })),
+)
+const DailyBars = lazy(() =>
+  import("@/components/finance/charts").then((module) => ({ default: module.DailyBars })),
+)
 import { CHART_COLORS } from "@/lib/palette"
 import {
   useDailySpend,
@@ -149,7 +159,9 @@ export function InsightsPage() {
           </div>
           <div className="mt-3 depth-child">
             {daily.data ? (
-              <DailyBars data={daily.data} />
+              <Suspense fallback={<Skeleton className="h-[220px] w-full rounded-md" />}>
+                <DailyBars data={daily.data} />
+              </Suspense>
             ) : (
               <Skeleton className="h-[220px] w-full rounded-md" />
             )}
@@ -246,7 +258,9 @@ export function InsightsPage() {
           </div>
           <div className="mt-3 depth-child">
             {trend.data ? (
-              <TrendChart data={trend.data} />
+              <Suspense fallback={<Skeleton className="h-[248px] w-full rounded-md" />}>
+                <TrendChart data={trend.data} />
+              </Suspense>
             ) : (
               <Skeleton className="h-[248px] w-full rounded-md" />
             )}
@@ -298,10 +312,12 @@ export function InsightsPage() {
         <h2 className="text-[13px] font-medium">Category split</h2>
         <div className="mt-3 depth-child">
           {topCategories.data ? (
-            <CategoryDonut
-              data={topCategories.data}
-              total={overview.data?.total_expense ?? 0}
-            />
+            <Suspense fallback={<Skeleton className="h-[248px] w-full rounded-md" />}>
+              <CategoryDonut
+                data={topCategories.data}
+                total={overview.data?.total_expense ?? 0}
+              />
+            </Suspense>
           ) : (
             <Skeleton className="h-[248px] w-full rounded-md" />
           )}

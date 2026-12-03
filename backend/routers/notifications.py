@@ -117,7 +117,7 @@ def mark_read(
     ).first()
 
     if not notification:
-        raise HTTPException(status_code=404, detail="Notification nahi mili")
+        raise HTTPException(status_code=404, detail="Notification not found.")
 
     setattr(notification, "is_read", True)
     db.commit()
@@ -139,7 +139,7 @@ def delete_notification(
     ).first()
 
     if not notification:
-        raise HTTPException(status_code=404, detail="Notification nahi mili")
+        raise HTTPException(status_code=404, detail="Notification not found.")
 
     db.delete(notification)
     db.commit()

@@ -1,8 +1,15 @@
-import { useState } from "react"
+import { Suspense, lazy, useState } from "react"
 import { Activity, AlertTriangle, ArrowRight, CalendarClock, PieChart } from "lucide-react"
 import { Link } from "react-router-dom"
 import { StatCards } from "@/components/finance/stat-cards"
-import { CategoryDonut, TrendChart } from "@/components/finance/charts"
+
+// Recharts is the heaviest dependency in the app; keep it out of the first paint.
+const TrendChart = lazy(() =>
+  import("@/components/finance/charts").then((module) => ({ default: module.TrendChart })),
+)
+const CategoryDonut = lazy(() =>
+  import("@/components/finance/charts").then((module) => ({ default: module.CategoryDonut })),
+)
 import { BudgetPanel } from "@/components/finance/budget-panel"
 import { SafeToSpendPanel } from "@/components/finance/safe-to-spend"
 import { RecentTransactions } from "@/components/finance/recent-transactions"
@@ -53,11 +60,7 @@ export function DashboardPage() {
   if (dashboard.isLoading) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.9fr]">
-          <Skeleton className="h-[160px] rounded-xl" />
-          <Skeleton className="h-[160px] rounded-xl" />
-          <Skeleton className="h-[160px] rounded-2xl" />
-        </div>
+        <Skeleton className="h-[184px] rounded-2xl" />
         <div className="grid gap-4 lg:grid-cols-[1.8fr_1fr]">
           <Skeleton className="h-[300px] rounded-xl" />
           <Skeleton className="h-[300px] rounded-xl" />
@@ -105,7 +108,7 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="animate-in fade-in slide-in-from-bottom-1 duration-500 motion-reduce:animate-none">
-        <StatCards overview={overview} trend={trend.data ?? []} />
+        <StatCards overview={overview} />
       </div>
       <SafeToSpendPanel summary={safe_to_spend} />
 
@@ -211,7 +214,9 @@ export function DashboardPage() {
           </div>
           <div className="mt-3 depth-child">
             {trend.data ? (
-              <TrendChart data={trend.data} />
+              <Suspense fallback={<Skeleton className="h-[248px] w-full rounded-lg" />}>
+                <TrendChart data={trend.data} />
+              </Suspense>
             ) : (
               <Skeleton className="h-[248px] w-full rounded-lg" />
             )}
@@ -230,7 +235,9 @@ export function DashboardPage() {
           </div>
           <div className="mt-3 depth-child">
             {topCategories.data ? (
-              <CategoryDonut data={topCategories.data} total={overview.total_expense} />
+              <Suspense fallback={<Skeleton className="h-[248px] w-full rounded-lg" />}>
+                <CategoryDonut data={topCategories.data} total={overview.total_expense} />
+              </Suspense>
             ) : (
               <Skeleton className="h-[248px] w-full rounded-lg" />
             )}

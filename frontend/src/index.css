@@ -523,40 +523,6 @@
     backdrop-filter: blur(22px) saturate(125%);
   }
 
-  .dashboard-sparkline {
-    width: clamp(94px, 22vw, 132px);
-    padding-left: .4rem;
-    perspective: 520px;
-  }
-  .dashboard-sparkline-label,
-  .dashboard-sparkline-axis {
-    display: flex;
-    justify-content: space-between;
-    color: var(--muted-foreground);
-    font-size: 10px;
-    letter-spacing: .1em;
-  }
-  .dashboard-sparkline-label { align-items: center; justify-content: flex-start; gap: .4rem; margin: 0 0 .25rem .1rem; }
-  .dashboard-sparkline-mark { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 75%, transparent); }
-  .dashboard-sparkline-3d { display: block; width: 100%; height: 82px; overflow: visible; transform: perspective(520px) rotateX(14deg) rotateY(-14deg) rotateZ(-2deg); transform-origin: 50% 58%; filter: drop-shadow(5px 8px 5px color-mix(in oklab, var(--primary) 22%, transparent)); animation: spark-chart-float 5s ease-in-out infinite; }
-  .dashboard-sparkline-axis { margin: .2rem .1rem 0; font-size: 9.5px; }
-  .spark-3d-orbit { fill: none; stroke: color-mix(in oklab, var(--primary) 26%, transparent); stroke-width: .7; stroke-dasharray: 2 3; transform-box: fill-box; transform-origin: center; animation: spark-orbit-turn 18s linear infinite; }
-  .spark-3d-platform { fill: color-mix(in oklab, var(--surface-2) 82%, var(--primary)); stroke: color-mix(in oklab, var(--primary) 28%, transparent); stroke-width: .8; }
-  .spark-3d-platform-edge { fill: color-mix(in oklab, var(--primary) 15%, var(--card)); stroke: color-mix(in oklab, var(--primary) 25%, transparent); stroke-width: .7; }
-  .spark-3d-grid { fill: none; stroke: color-mix(in oklab, var(--foreground) 16%, transparent); stroke-width: .55; }
-  .spark-3d-bar { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: spark-3d-rise .8s cubic-bezier(.18,.75,.25,1) forwards; filter: drop-shadow(1px 2px 2px color-mix(in oklab, var(--primary) 25%, transparent)); }
-  .spark-3d-front, .spark-3d-side, .spark-3d-top { stroke: color-mix(in oklab, var(--card) 44%, transparent); stroke-width: .45; }
-  .spark-3d-bar.is-positive .spark-3d-front { fill: url(#flow-front-positive); }
-  .spark-3d-bar.is-positive .spark-3d-side { fill: url(#flow-side-positive); }
-  .spark-3d-bar.is-positive .spark-3d-top { fill: url(#flow-top-positive); }
-  .spark-3d-bar.is-negative .spark-3d-front { fill: url(#flow-front-negative); }
-  .spark-3d-bar.is-negative .spark-3d-side { fill: url(#flow-side-negative); }
-  .spark-3d-bar.is-negative .spark-3d-top { fill: url(#flow-top-negative); }
-  .spark-3d-glint { fill: none; stroke: color-mix(in oklab, white 66%, var(--mint)); stroke-width: .7; stroke-linecap: round; opacity: .62; }
-  .spark-3d-node { fill: var(--mint); stroke: var(--card); stroke-width: .7; }
-  .spark-3d-trend { fill: none; stroke: var(--foreground); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 220; stroke-dashoffset: 220; opacity: .72; filter: drop-shadow(0 0 3px color-mix(in oklab, var(--mint) 80%, transparent)); animation: spark-line-in 1.25s .35s cubic-bezier(.2,.7,.2,1) forwards; }
-  .spark-3d-pulse { fill: var(--mint); stroke: var(--primary); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: spark-dot-pulse 2.4s 1.3s ease-in-out infinite; }
-
   .category-donut-stage { isolation: isolate; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
   .category-donut-stage:hover { transform: translateY(-3px); }
   .category-donut-aura { position: absolute; z-index: -1; inset: 20px 12%; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--primary) 12%, transparent), transparent 68%); animation: donut-aura 4s ease-in-out infinite; }
@@ -581,7 +547,70 @@
     box-shadow: 0 28px 70px -40px rgb(3 13 8 / 0.88);
   }
 
-  .page-enter { animation: page-enter .4s cubic-bezier(.2,.7,.2,1) both; }
+  /* Authentication frame: brand panel on desktop, compact strip on mobile. */
+  .auth-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100svh; background: var(--background); }
+  @media (min-width: 768px) {
+    .auth-shell { grid-template-columns: 368px minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .auth-shell { gap: 2rem; padding: 2rem; }
+  }
+  .auth-brand-panel {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-3xl);
+    background: radial-gradient(ellipse at top left, color-mix(in oklab, var(--primary) 10%, var(--surface-2)), var(--surface-2) 68%);
+  }
+  @media (min-width: 768px) { .auth-brand-panel { display: flex; } }
+  .auth-brand-strip {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    height: 4rem;
+    padding-inline: 1rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    background: var(--background);
+  }
+  @media (min-width: 768px) { .auth-brand-strip { display: none; } }
+  .auth-region { display: flex; align-items: flex-start; justify-content: center; padding: 1.25rem 1rem 2rem; }
+  @media (min-width: 768px) { .auth-region { align-items: center; padding: 0; } }
+  .auth-card { width: 100%; max-width: 432px; }
+  .auth-point { display: flex; align-items: flex-start; gap: .625rem; font-size: 13px; line-height: 1.45; color: var(--muted-foreground); }
+  .auth-point::before { flex: none; width: 4px; height: 4px; margin-top: .5rem; border-radius: 999px; background: color-mix(in oklab, var(--primary) 70%, transparent); content: ""; }
+  .password-toggle { position: absolute; top: 0; right: 0; display: grid; place-items: center; height: 2.75rem; width: 2.75rem; border-radius: .5rem; color: var(--muted-foreground); transition: color .18s ease, background-color .18s ease; }
+  .password-toggle:hover { color: var(--foreground); background: var(--muted); }
+  .password-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+  /* Period totals: three amounts on one baseline grid with the arithmetic between them. */
+  .money-summary { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .money-summary-section { display: flex; flex-direction: column; padding: 1.25rem; }
+  .money-summary-section:not(:first-child) { border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); }
+  .money-summary-hero {
+    background:
+      radial-gradient(120% 130% at 92% 8%, color-mix(in oklab, var(--mint) 12%, transparent), transparent 62%),
+      linear-gradient(155deg, color-mix(in oklab, var(--surface-2) 90%, transparent), color-mix(in oklab, var(--card) 84%, transparent));
+  }
+  .money-label { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
+  .money-amount { font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(23px, 6.2vw, 28px); line-height: 1.15; white-space: nowrap; }
+  .money-support { min-height: 1.125rem; margin-top: .5rem; font-size: 13px; color: var(--muted-foreground); }
+  .money-gutter { display: none; }
+  .money-summary-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: .75rem 1.25rem; font-size: 13px; color: var(--muted-foreground); }
+  @media (min-width: 768px) {
+    .money-summary { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1.28fr); }
+    .money-summary-section { padding: 1.5rem; }
+    .money-summary-section:not(:first-child) { border-top: 0; }
+    .money-amount { font-size: 30px; line-height: 36px; }
+    .money-gutter { position: relative; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 15px; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
+    .money-gutter::before, .money-gutter::after { position: absolute; left: 50%; width: 1px; height: 56px; background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--border) 90%, transparent), transparent); content: ""; }
+    .money-gutter::before { bottom: calc(50% + 14px); }
+    .money-gutter::after { top: calc(50% + 14px); }
+  }
+
+  .page-enter { animation: page-enter .4s cubic-bezier(.2,.7,.2,1) backwards; }
 
   .goal-plate {
     border-color: color-mix(in oklab, var(--border) 68%, var(--primary) 32%);
@@ -693,13 +722,6 @@
 
 @keyframes page-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes route-handoff-in { from { opacity: 0; translate: 0 5px; scale: .997; } to { opacity: 1; translate: 0 0; scale: 1; } }
-@keyframes spark-line-in { to { stroke-dashoffset: 0; } }
-@keyframes spark-area-in { to { opacity: 1; } }
-@keyframes spark-dot-pulse { 50% { opacity: .65; transform: scale(1.35); } }
-@keyframes spark-bar-rise { to { transform: scaleY(1); } }
-@keyframes spark-chart-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
-@keyframes spark-3d-rise { from { opacity: 0; transform: translateY(5px) scaleY(.08); } to { opacity: 1; transform: translateY(0) scaleY(1); } }
-@keyframes spark-orbit-turn { to { stroke-dashoffset: -40; } }
 @keyframes donut-aura { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: .95; transform: scale(1.04); } }
 @keyframes budget-ring-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes budget-ring-beacon { 0%, 100% { opacity: .75; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.16); } }

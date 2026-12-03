@@ -7,6 +7,25 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str
 
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        cleaned = value.strip()
+        if len(cleaned) < 2 or len(cleaned) > 80:
+            raise ValueError("Name must be between 2 and 80 characters")
+        return cleaned
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        if len(value) < 8:
+            raise ValueError("Password must be at least 8 characters")
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Password must be 72 bytes or fewer")
+        if value.strip() != value:
+            raise ValueError("Password cannot start or end with a space")
+        return value
+
 class UserResponse(BaseModel):
     id: int
     name: str

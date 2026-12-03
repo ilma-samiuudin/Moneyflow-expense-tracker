@@ -1,10 +1,40 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MoneyFlow tracks income, expenses, budgets, accounts, savings goals and recurring payments in one place."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#143109" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>MoneyFlow - Personal Finance</title>
+    <script>
+      // Apply the saved appearance before the first paint so the page never flashes.
+      (function () {
+        try {
+          var raw = localStorage.getItem("expense-tracker-prefs")
+          var theme = "light"
+          var colorway = "olive"
+          if (raw) {
+            var parsed = JSON.parse(raw)
+            var state = parsed && parsed.state ? parsed.state : parsed
+            if (state && state.theme === "dark") theme = "dark"
+            if (state && (state.colorway === "ocean" || state.colorway === "plum")) {
+              colorway = state.colorway
+            }
+          }
+          var root = document.documentElement
+          if (theme === "dark") root.classList.add("dark")
+          root.style.colorScheme = theme
+          root.dataset.colorway = colorway
+        } catch (error) {
+          /* storage unavailable: fall back to the default light appearance */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

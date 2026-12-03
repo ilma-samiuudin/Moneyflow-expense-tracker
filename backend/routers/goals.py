@@ -31,7 +31,7 @@ def get_owned_goal(db: Session, goal_id, user_id):
     ).first()
 
     if not goal:
-        raise HTTPException(status_code=404, detail="Goal nahi mili")
+        raise HTTPException(status_code=404, detail="Goal not found.")
 
     return goal
 
@@ -104,7 +104,7 @@ def update_goal(
         raise HTTPException(status_code=400, detail="Target amount 0 se zyada hona chahiye")
 
     if "saved_amount" in changes and changes["saved_amount"] is not None and changes["saved_amount"] < 0:
-        raise HTTPException(status_code=400, detail="Saved amount negative nahi ho sakta")
+        raise HTTPException(status_code=400, detail="Saved amount cannot be negative.")
     if changes.get("deadline") is not None and changes["deadline"].date() <= date.today():
         raise HTTPException(status_code=400, detail="Goal deadline must be in the future")
     if changes.get("saved_amount", goal.saved_amount) > changes.get("target_amount", goal.target_amount):

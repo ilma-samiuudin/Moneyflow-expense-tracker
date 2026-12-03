@@ -49,7 +49,7 @@ def get_owned_account(db: Session, account_id, user_id, lock=False):
     account = query.first()
 
     if not account:
-        raise HTTPException(status_code=404, detail="Account nahi mili")
+        raise HTTPException(status_code=404, detail="Account not found.")
 
     return account
 
@@ -169,7 +169,7 @@ def transfer_money(
     source = get_owned_account(db, account_id, current_user.id, lock=True)
 
     if transfer_data.to_account_id == account_id:
-        raise HTTPException(status_code=400, detail="Same account me transfer nahi ho sakta")
+        raise HTTPException(status_code=400, detail="Cannot transfer to the same account.")
 
     target = get_owned_account(db, transfer_data.to_account_id, current_user.id)
 

@@ -87,7 +87,7 @@ def _budget_status(month, db, current_user, category_id=None):
     ).first()
 
     if not budget:
-        raise HTTPException(status_code=404, detail="Is mahine ka budget set nahi hai")
+        raise HTTPException(status_code=404, detail="No budget is set for this month.")
 
     start, end = month_bounds(month)
 

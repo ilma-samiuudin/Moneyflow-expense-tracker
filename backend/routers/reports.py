@@ -93,7 +93,7 @@ def build_pdf(transactions, categories, total_income, total_expense, balance, pe
     pdf.set_font("Helvetica", "", 9)
 
     if not transactions:
-        pdf.cell(0, 8, "Is period me koi transaction nahi hai", new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(0, 8, "No transactions in this period.", new_x="LMARGIN", new_y="NEXT")
 
     for tx in transactions:
         values = [

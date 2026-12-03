@@ -74,7 +74,7 @@ def update_category(
     ).first()
 
     if not category:
-        raise HTTPException(status_code=404, detail="Category nahi mili")
+        raise HTTPException(status_code=404, detail="Category not found.")
 
     changes = category_data.model_dump(exclude_unset=True)
     candidate_name = changes.get("name", category.name).strip()
@@ -116,7 +116,7 @@ def delete_category(
     ).first()
 
     if not category:
-        raise HTTPException(status_code=404, detail="Category nahi mili")
+        raise HTTPException(status_code=404, detail="Category not found.")
 
     transactions = db.query(models.Transaction).filter(
         models.Transaction.category_id == category.id

@@ -42,7 +42,7 @@ def test_password_change(client):
     }, headers=headers)
     assert changed.status_code == 200
 
-    assert client.post("/auth/login", json={"email": "pw@example.com", "password": "secret123"}).status_code == 403
+    assert client.post("/auth/login", json={"email": "pw@example.com", "password": "secret123"}).status_code == 401
     assert client.post("/auth/login", json={"email": "pw@example.com", "password": "newsecret123"}).status_code == 200
 
 

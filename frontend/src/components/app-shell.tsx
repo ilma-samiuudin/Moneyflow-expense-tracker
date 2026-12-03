@@ -17,7 +17,7 @@ import {
   MoreHorizontal,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { BrandMark } from "@/components/brand-mark"
+import { BrandLockup } from "@/components/brand-lockup"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,14 +100,8 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
   return (
     <div className="flex min-h-svh bg-background">
       <aside className="sticky top-0 hidden h-svh w-[260px] shrink-0 flex-col border-r border-sidebar-border/70 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_9%,var(--sidebar)),var(--sidebar)_64%)] px-4 py-5 md:flex">
-        <div className="flex items-center gap-3 px-1.5">
-          <span className="relative grid size-10 place-items-center rounded-[14px] bg-gradient-to-br from-primary to-[color-mix(in_oklab,var(--mint)_80%,var(--primary))] text-primary-foreground shadow-[0_12px_24px_-14px_color-mix(in_oklab,var(--primary)_90%,transparent)] before:absolute before:-inset-1 before:rounded-[17px] before:border before:border-primary/10">
-            <BrandMark className="size-6" />
-          </span>
-          <div className="min-w-0 leading-tight">
-            <p className="font-heading text-[13px] font-bold tracking-[-0.03em]">MoneyFlow</p>
-            <p className="mt-0.5 truncate text-[10px] font-medium text-muted-foreground">Smart Money Manager</p>
-          </div>
+        <div className="px-1.5">
+          <BrandLockup size="md" subtitle="Smart Money Manager" className="gap-3" />
         </div>
 
         <div className="mb-2 mt-9 px-2">

@@ -3,14 +3,14 @@ import { Link, useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Loader2 } from "lucide-react"
+import { LoaderCircle } from "lucide-react"
+import { AuthShell } from "@/components/auth/auth-shell"
+import { PasswordField } from "@/components/auth/password-field"
 import { Button } from "@/components/ui/button"
-import { BrandMark } from "@/components/brand-mark"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { apiErrorMessage, authApi } from "@/lib/api"
 import { useAuthStore } from "@/store/auth"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
 
 const schema = z.object({
   email: z.string().min(1, "Enter your email").email("Enter a valid email"),
@@ -23,7 +23,6 @@ export function LoginPage() {
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
   const [error, setError] = useState<string | null>(null)
-  const cardRef = useInspectDepth<HTMLDivElement>(0.35)
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -43,81 +42,55 @@ export function LoginPage() {
     }
   })
 
+  const pending = form.formState.isSubmitting
+
   return (
-    <div className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-6 flex items-center gap-2.5 px-1">
-          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-[color-mix(in_oklab,var(--mint)_80%,var(--primary))] text-primary-foreground">
-            <BrandMark />
-          </span>
-          <div className="leading-tight">
-            <p className="font-heading text-[14px] font-semibold tracking-tight">MoneyFlow</p>
-            <p className="text-[11.5px] text-muted-foreground">Personal Finance</p>
-          </div>
-        </div>
-
-        <div ref={cardRef} className="glass-card inspect-depth p-6">
-          <h1 className="font-heading text-[19px] font-semibold tracking-tight">Sign in</h1>
-          <p className="mt-1 text-[12.5px] text-muted-foreground">
-            Use your email to reach your dashboard.
-          </p>
-
-          <form onSubmit={submit} className="mt-5 flex flex-col gap-4">
-            <div>
-              <Label htmlFor="email" className="text-[12px] text-muted-foreground">
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                className="mt-1.5 h-10"
-                {...form.register("email")}
-              />
-              {form.formState.errors.email && (
-                <p className="mt-1 text-[11.5px] text-destructive">
-                  {form.formState.errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="password" className="text-[12px] text-muted-foreground">
-                Password
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                className="mt-1.5 h-10"
-                {...form.register("password")}
-              />
-              {form.formState.errors.password && (
-                <p className="mt-1 text-[11.5px] text-destructive">
-                  {form.formState.errors.password.message}
-                </p>
-              )}
-            </div>
-
-            {error && <p className="text-[12px] text-destructive">{error}</p>}
-
-            <Button type="submit" className="mt-1 h-10" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting && <Loader2 className="size-4 animate-spin" />}
-              Sign in
-            </Button>
-          </form>
-
-          <p className="mt-4 text-[12.5px] text-muted-foreground">
-            New here?{" "}
-            <Link
-              to="/register"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Create account
-            </Link>
+    <AuthShell heading="Sign in" description="Use your email to reach your dashboard.">
+      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <div>
+          <Label htmlFor="email" className="text-[13px] font-medium text-muted-foreground">
+            Email
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            aria-invalid={Boolean(form.formState.errors.email)}
+            className="mt-1.5 h-11 text-base md:text-sm"
+            {...form.register("email")}
+          />
+          <p className="mt-1 min-h-[1.125rem] text-[13px] text-destructive" role="alert">
+            {form.formState.errors.email?.message ?? ""}
           </p>
         </div>
-      </div>
-    </div>
+
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="current-password"
+          error={form.formState.errors.password?.message}
+          {...form.register("password")}
+        />
+
+        {error ? (
+          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-[13px] text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <Button type="submit" className="h-11 w-full" disabled={pending}>
+          {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {pending ? "Signing in…" : "Sign in"}
+        </Button>
+
+        <p className="text-center text-[13px] text-muted-foreground">
+          New here?{" "}
+          <Link to="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
+            Create account
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
   )
 }

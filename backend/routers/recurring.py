@@ -19,7 +19,7 @@ def get_owned_category(db: Session, category_id, user_id):
     ).first()
 
     if not category:
-        raise HTTPException(status_code=404, detail="Category nahi mili")
+        raise HTTPException(status_code=404, detail="Category not found.")
 
     return category
 
@@ -105,7 +105,7 @@ def update_recurring(
     ).first()
 
     if not rule:
-        raise HTTPException(status_code=404, detail="Recurring rule nahi mili")
+        raise HTTPException(status_code=404, detail="Recurring rule not found.")
 
     changes = updated_data.model_dump(exclude_unset=True)
 
@@ -149,7 +149,7 @@ def mark_recurring_paid(
         models.RecurringRule.user_id == current_user.id,
     ).first()
     if not rule:
-        raise HTTPException(status_code=404, detail="Recurring rule nahi mili")
+        raise HTTPException(status_code=404, detail="Recurring rule not found.")
     if rule.kind not in ("bill", "subscription"):
         raise HTTPException(status_code=400, detail="Only bills and subscriptions can be marked paid")
     if not rule.is_paid:
@@ -187,7 +187,7 @@ def delete_recurring(
     ).first()
 
     if not rule:
-        raise HTTPException(status_code=404, detail="Recurring rule nahi mili")
+        raise HTTPException(status_code=404, detail="Recurring rule not found.")
 
     db.delete(rule)
     db.commit()

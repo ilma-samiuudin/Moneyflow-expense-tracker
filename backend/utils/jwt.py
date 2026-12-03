@@ -11,7 +11,7 @@ load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY") or ""
 if not SECRET_KEY:
-    raise RuntimeError("SECRET_KEY .env me set nahi hai")
+    raise RuntimeError("SECRET_KEY is not set in the environment")
 
 ALGORITHM = "HS256"
 
@@ -43,7 +43,7 @@ def get_current_user(
     token = credentials.credentials
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Token invalid hh ya expire hogya hai",
+        detail="The session token is invalid or has expired.",
     )
 
     try:

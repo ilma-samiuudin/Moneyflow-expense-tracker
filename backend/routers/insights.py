@@ -131,11 +131,11 @@ def budget_status_for(db: Session, user_id, month):
     remaining = money_float(limit - spent)
 
     if limit and spent >= limit:
-        alert = "Alert: Apka monthly budget cross ho chuka hai"
+        alert = "Alert: the monthly budget has been exceeded."
     elif limit and spent >= 0.8 * limit:
-        alert = "Warning: 80% se zyada budget khatam ho chuka hai"
+        alert = "Warning: more than 80% of the budget is used."
     else:
-        alert = "Sb control me hai, aap budget ke ander ho"
+        alert = "Spending is currently within the budget."
 
     return {
         "month": month,
