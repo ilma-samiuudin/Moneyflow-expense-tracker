@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { animate, useReducedMotion } from "motion/react"
-import { MoneyFigure } from "@/components/finance/money-figure"
+import { BalanceSeal } from "@/components/finance/balance-seal"
 import { formatMoney, formatMonth } from "@/lib/format"
 import type { InsightOverview } from "@/lib/types"
 import { useInspectDepth } from "@/lib/use-inspect-depth"
@@ -54,29 +54,31 @@ function MoneySection({
   support,
   tone,
   negative,
+  savingsRate,
 }: {
   label: string
   value: number
   support?: string
   tone: MoneyTone
   negative?: boolean
+  savingsRate?: number
 }) {
   return (
     <div className={cn("money-summary-section", tone === "balance" && "money-summary-hero")}>
       <p className="money-label">{label}</p>
-      <div className="flex items-end justify-between gap-3">
-        <p
-          className={cn(
-            "money-amount mt-3 min-w-0",
-            tone === "income" && "text-income",
-            negative && "text-expense",
-          )}
-        >
-          <Counter value={value} />
-        </p>
-        {tone === "balance" ? <MoneyFigure /> : null}
-      </div>
+      <p
+        className={cn(
+          "money-amount mt-3 min-w-0",
+          tone === "income" && "text-income",
+          negative && "text-expense",
+        )}
+      >
+        <Counter value={value} />
+      </p>
       <p className="money-support">{support ?? "\u00A0"}</p>
+      {tone === "balance" ? (
+        <BalanceSeal savingsRate={savingsRate ?? 0} positive={!negative} />
+      ) : null}
     </div>
   )
 }
@@ -115,6 +117,7 @@ export function StatCards({ overview }: { overview: InsightOverview }) {
             tone="balance"
             value={overview.balance}
             negative={overview.balance < 0}
+            savingsRate={overview.savings_rate}
             support={`Savings rate ${savingsRate}`}
           />
         </div>

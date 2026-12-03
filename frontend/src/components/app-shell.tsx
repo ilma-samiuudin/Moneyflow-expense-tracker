@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
 import { PeriodSelector } from "@/components/period-selector"
+import { ScrollToTop } from "@/components/scroll-to-top"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { useDefaultMonth } from "@/lib/use-default-month"
@@ -288,6 +289,8 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
           </DropdownMenu>
         </nav>
       </div>
+
+      <ScrollToTop />
     </div>
   )
 }
