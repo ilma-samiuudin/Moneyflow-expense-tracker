@@ -649,7 +649,7 @@
 
   /* Period totals: three amounts on one baseline grid with the arithmetic between them. */
   .money-summary { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .money-summary-section { display: flex; flex-direction: column; padding: 1.25rem; }
+  .money-summary-section { display: flex; flex-direction: column; min-width: 0; padding: 1.25rem; container-type: inline-size; }
   .money-summary-section:not(:first-child) { border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); }
   .money-summary-hero {
     background:
@@ -657,15 +657,17 @@
       linear-gradient(155deg, color-mix(in oklab, var(--surface-2) 90%, transparent), color-mix(in oklab, var(--card) 84%, transparent));
   }
   .money-label { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
-  .money-amount { font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(23px, 6.2vw, 28px); line-height: 1.15; white-space: nowrap; }
+  /* The amount is sized against its own section, not the viewport, so a long
+     figure shrinks instead of running past the panel edge on any device. */
+  .money-amount { max-width: 100%; overflow: hidden; font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(17px, 11cqi, 28px); line-height: 1.2; white-space: nowrap; }
   .money-support { min-height: 1.125rem; margin-top: .5rem; font-size: 13px; color: var(--muted-foreground); }
   .money-gutter { display: none; }
-  .money-summary-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: .75rem 1.25rem; font-size: 13px; color: var(--muted-foreground); }
-  @media (min-width: 768px) {
+  .money-summary-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: .75rem 1.25rem; font-size: 13px; color: var(--muted-foreground); }
+  /* Three columns only once each section is wide enough for a full amount. */
+  @media (min-width: 1024px) {
     .money-summary { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1.28fr); }
     .money-summary-section { padding: 1.5rem; }
     .money-summary-section:not(:first-child) { border-top: 0; }
-    .money-amount { font-size: 30px; line-height: 36px; }
     .money-gutter { position: relative; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 15px; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
     .money-gutter::before, .money-gutter::after { position: absolute; left: 50%; width: 1px; height: 56px; background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--border) 90%, transparent), transparent); content: ""; }
     .money-gutter::before { bottom: calc(50% + 14px); }

@@ -123,9 +123,12 @@ export function RegisterPage() {
           {pending ? "Creating account…" : "Create account"}
         </Button>
 
-        <p className="text-center text-[13px] text-muted-foreground">
-          Already have an account?{" "}
-          <Link to="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <p className="flex flex-wrap items-center justify-center gap-x-1 text-[13px] text-muted-foreground">
+          <span>Already have an account?</span>
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center px-1 font-medium text-foreground underline-offset-4 hover:underline"
+          >
             Sign in
           </Link>
         </p>

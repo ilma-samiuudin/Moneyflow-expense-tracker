@@ -84,9 +84,12 @@ export function LoginPage() {
           {pending ? "Signing in…" : "Sign in"}
         </Button>
 
-        <p className="text-center text-[13px] text-muted-foreground">
-          New here?{" "}
-          <Link to="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <p className="flex flex-wrap items-center justify-center gap-x-1 text-[13px] text-muted-foreground">
+          <span>New here?</span>
+          <Link
+            to="/register"
+            className="inline-flex min-h-11 items-center px-1 font-medium text-foreground underline-offset-4 hover:underline"
+          >
             Create account
           </Link>
         </p>
