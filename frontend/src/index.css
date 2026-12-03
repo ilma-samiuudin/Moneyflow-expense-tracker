@@ -659,8 +659,62 @@
   .money-label { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
   /* The amount is sized against its own section, not the viewport, so a long
      figure shrinks instead of running past the panel edge on any device. */
-  .money-amount { max-width: 100%; overflow: hidden; font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(17px, 11cqi, 28px); line-height: 1.2; white-space: nowrap; }
+  .money-amount { max-width: 100%; overflow: hidden; font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(17px, 11cqi, 26px); line-height: 1.2; white-space: nowrap; }
   .money-support { min-height: 1.125rem; margin-top: .5rem; font-size: 13px; color: var(--muted-foreground); }
+  /* Decorative 3D figure beside the net balance. It only appears once the
+     section is wide enough that the amount still fits beside it. */
+  .money-figure { display: none; flex: none; width: 78px; height: 56px; perspective: 420px; }
+  @container (min-width: 300px) {
+    .money-figure { display: block; width: 62px; height: 48px; }
+    .money-bar { width: 8px; }
+    .money-bar-1 { height: 14px; }
+    .money-bar-2 { height: 22px; }
+    .money-bar-3 { height: 30px; }
+    .money-figure-plate { width: 52px; height: 15px; }
+  }
+  @container (min-width: 400px) {
+    .money-figure { width: 78px; height: 56px; }
+    .money-bar { width: 10px; }
+    .money-bar-1 { height: 17px; }
+    .money-bar-2 { height: 26px; }
+    .money-bar-3 { height: 36px; }
+    .money-figure-plate { width: 66px; height: 18px; }
+  }
+  .money-figure-scene {
+    position: relative;
+    display: grid;
+    height: 100%;
+    place-items: end center;
+    transform: rotateX(18deg) rotateY(-22deg);
+    transform-style: preserve-3d;
+    transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .dashboard-surface:hover .money-figure-scene { transform: rotateX(10deg) rotateY(-12deg) scale(1.05); }
+  .money-figure-bars { display: flex; align-items: flex-end; gap: 6px; padding-bottom: 7px; }
+  .money-bar {
+    position: relative;
+    width: 10px;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    border-radius: 3px 3px 1px 1px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .45);
+  }
+  .money-bar::after { position: absolute; inset: 0 0 auto; height: 40%; background: linear-gradient(180deg, rgb(255 255 255 / .3), transparent); content: ""; }
+  .money-bar-1 { height: 17px; background: linear-gradient(165deg, color-mix(in oklab, var(--mint) 70%, var(--card)), color-mix(in oklab, var(--mint) 28%, var(--card))); }
+  .money-bar-2 { height: 26px; background: linear-gradient(165deg, color-mix(in oklab, var(--chart-2) 62%, var(--card)), color-mix(in oklab, var(--chart-2) 26%, var(--card))); }
+  .money-bar-3 { height: 36px; background: linear-gradient(165deg, color-mix(in oklab, var(--primary) 92%, var(--mint)), color-mix(in oklab, var(--primary) 62%, var(--mint))); border-color: color-mix(in oklab, var(--primary) 34%, transparent); }
+  .money-figure-plate {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 66px;
+    height: 18px;
+    border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+    border-radius: 999px;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--surface-2) 88%, transparent), color-mix(in oklab, var(--card) 70%, transparent));
+    translate: -50% 0;
+    transform: rotateX(72deg);
+  }
   .money-gutter { display: none; }
   .money-summary-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: .75rem 1.25rem; font-size: 13px; color: var(--muted-foreground); }
   /* Three columns only once each section is wide enough for a full amount. */

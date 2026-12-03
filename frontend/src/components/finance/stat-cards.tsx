@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { animate, useReducedMotion } from "motion/react"
+import { MoneyFigure } from "@/components/finance/money-figure"
 import { formatMoney, formatMonth } from "@/lib/format"
 import type { InsightOverview } from "@/lib/types"
 import { useInspectDepth } from "@/lib/use-inspect-depth"
@@ -63,15 +64,18 @@ function MoneySection({
   return (
     <div className={cn("money-summary-section", tone === "balance" && "money-summary-hero")}>
       <p className="money-label">{label}</p>
-      <p
-        className={cn(
-          "money-amount mt-3",
-          tone === "income" && "text-income",
-          negative && "text-expense",
-        )}
-      >
-        <Counter value={value} />
-      </p>
+      <div className="flex items-end justify-between gap-3">
+        <p
+          className={cn(
+            "money-amount mt-3 min-w-0",
+            tone === "income" && "text-income",
+            negative && "text-expense",
+          )}
+        >
+          <Counter value={value} />
+        </p>
+        {tone === "balance" ? <MoneyFigure /> : null}
+      </div>
       <p className="money-support">{support ?? "\u00A0"}</p>
     </div>
   )
