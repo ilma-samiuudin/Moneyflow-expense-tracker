@@ -63,7 +63,7 @@ const titles: Record<string, string> = {
   "/budget": "Budget management",
   "/settings": "Profile & settings",
   "/add": "Add transaction",
-  "/about": "What you can do",
+  "/about": "About MoneyFlow",
 }
 
 function PageFallback() {
@@ -104,7 +104,7 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
         <Link
           to="/about"
           className="block rounded-xl px-1.5 py-0.5 transition-colors hover:bg-sidebar-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          aria-label="MoneyFlow — what you can do"
+          aria-label="About MoneyFlow"
         >
           <BrandLockup size="md" subtitle="Smart Money Manager" className="gap-3" />
         </Link>
