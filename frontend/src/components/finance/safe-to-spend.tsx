@@ -16,13 +16,13 @@ export function SafeToSpendPanel({ summary }: { summary: SafeToSpend }) {
           </span>
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em]">Safe to spend</p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">Next {summary.period_days} days</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">Next {summary.period_days} days</p>
           </div>
         </div>
-        <p className={`display mt-4 text-[32px] leading-none font-semibold ${shortfall ? "text-expense" : "text-foreground"}`}>
+        <p className={`display mt-4 max-w-full overflow-hidden text-[clamp(22px,7vw,32px)] leading-none font-semibold tabular ${shortfall ? "text-expense" : "text-foreground"}`}>
           {formatMoney(summary.safe_to_spend)}
         </p>
-        <p className="mt-2.5 max-w-[360px] text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-2.5 max-w-[360px] text-[11.5px] leading-relaxed text-muted-foreground">
           {shortfall
             ? "Bills and planned savings are above your available cash."
           : "After recurring bills and deadline-based goal savings."}
@@ -31,19 +31,19 @@ export function SafeToSpendPanel({ summary }: { summary: SafeToSpend }) {
 
       <dl className="grid grid-cols-1 gap-2 border-t border-border/60 pt-4 sm:grid-cols-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
         <div className="min-w-0 rounded-xl border border-border/60 bg-background/45 px-3 py-2.5">
-          <dt className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <dt className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             <WalletCards className="size-3.5" aria-hidden="true" /> Available cash
           </dt>
           <dd className="tabular mt-1 text-[13px] font-semibold">{formatMoney(summary.available_balance)}</dd>
         </div>
         <div className="min-w-0 rounded-xl border border-border/60 bg-background/45 px-3 py-2.5">
-          <dt className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <dt className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             <CalendarClock className="size-3.5" aria-hidden="true" /> Recurring bills · {summary.bills_count}
           </dt>
           <dd className="tabular mt-1 text-[13px] font-semibold">− {formatMoney(summary.upcoming_bills)}</dd>
         </div>
         <div className="min-w-0 rounded-xl border border-border/60 bg-background/45 px-3 py-2.5">
-          <dt className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <dt className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             <PiggyBank className="size-3.5" aria-hidden="true" /> Goal savings · {summary.goals_count}
           </dt>
           <dd className="tabular mt-1 text-[13px] font-semibold">− {formatMoney(summary.planned_savings)}</dd>
