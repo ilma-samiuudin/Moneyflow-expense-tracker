@@ -1,5 +1,5 @@
 import { Suspense } from "react"
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import {
   Bot,
   Landmark,
@@ -63,6 +63,7 @@ const titles: Record<string, string> = {
   "/budget": "Budget management",
   "/settings": "Profile & settings",
   "/add": "Add transaction",
+  "/about": "What you can do",
 }
 
 function PageFallback() {
@@ -100,9 +101,13 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
   return (
     <div className="flex min-h-svh bg-background">
       <aside className="sticky top-0 hidden h-svh w-[260px] shrink-0 flex-col border-r border-sidebar-border/70 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_9%,var(--sidebar)),var(--sidebar)_64%)] px-4 py-5 md:flex">
-        <div className="px-1.5">
+        <Link
+          to="/about"
+          className="block rounded-xl px-1.5 py-0.5 transition-colors hover:bg-sidebar-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label="MoneyFlow — what you can do"
+        >
           <BrandLockup size="md" subtitle="Smart Money Manager" className="gap-3" />
-        </div>
+        </Link>
 
         <div className="mb-2 mt-9 px-2">
           <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Workspace</span>
@@ -219,7 +224,7 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-5 pb-24 md:px-6 md:pb-6">
           <div key={location.pathname} className="route-handoff">
             <Suspense fallback={<PageFallback />}>
-              <Outlet />
+              <Outlet context={{ openChat: onOpenChat }} />
             </Suspense>
           </div>
         </main>

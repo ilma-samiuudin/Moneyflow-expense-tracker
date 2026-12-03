@@ -27,6 +27,9 @@ const InsightsPage = lazy(() =>
 )
 const BudgetPage = lazy(() => import("@/pages/budget").then((module) => ({ default: module.BudgetPage })))
 const SettingsPage = lazy(() => import("@/pages/settings").then((module) => ({ default: module.SettingsPage })))
+const CapabilitiesPage = lazy(() =>
+  import("@/pages/capabilities").then((module) => ({ default: module.CapabilitiesPage })),
+)
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const token = useAuthStore((state) => state.token)
@@ -63,6 +66,7 @@ export default function App() {
           <Route path="/budget" element={<BudgetPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/add" element={<AddTransactionPage />} />
+          <Route path="/about" element={<CapabilitiesPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
