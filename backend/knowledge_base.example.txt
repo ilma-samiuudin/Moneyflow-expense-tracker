@@ -1,0 +1,13 @@
+Copy this file to knowledge_base.txt, then replace this text with information the assistant is allowed to use.
+
+Website name and purpose:
+
+Website features and how they work:
+
+Frequently asked questions:
+
+Policies, pricing, and contact details (only include details you want visitors to see):
+
+My personal experience or background that I want to share:
+
+Keep this file factual. The chatbot is instructed to answer only from this information and to say when the answer is not included.

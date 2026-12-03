@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/.venv/
+.pytest_cache/
+*.db
+backend/knowledge_base.txt
+
+# Environment
+.env
+.env.local
+
+# Node / Vite
+node_modules/
+frontend/dist/
+dist/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+
+# Tooling
+.vscode/
+.kombai/
+.DS_Store
+Thumbs.db
