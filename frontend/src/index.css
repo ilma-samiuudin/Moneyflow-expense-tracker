@@ -382,7 +382,7 @@
   }
 
   .glass-card:hover {
-    transform: translateY(-3px) scale(1.003);
+    transform: translateY(-3px);
     border-color: color-mix(in oklab, var(--border) 74%, var(--primary) 26%);
     box-shadow: 0 24px 52px -38px color-mix(in oklab, var(--primary) 40%, transparent);
   }
@@ -403,15 +403,15 @@
   }
 
   .dashboard-enter {
-    animation: dashboard-card-enter .62s cubic-bezier(.2, .72, .22, 1) both;
+    animation: dashboard-card-enter .62s cubic-bezier(.2, .72, .22, 1) backwards;
   }
 
   .dashboard-enter-fade {
-    animation: dashboard-card-fade .55s ease-out both;
+    animation: dashboard-card-fade .55s ease-out backwards;
   }
 
   .page-card-in {
-    animation: dashboard-card-enter .62s cubic-bezier(.2, .72, .22, 1) both;
+    animation: dashboard-card-enter .62s cubic-bezier(.2, .72, .22, 1) backwards;
   }
 
   .dashboard-enter-1 { animation-delay: 40ms; }
@@ -427,7 +427,7 @@
   .dashboard-surface:hover {
     border-color: color-mix(in oklab, var(--border) 78%, var(--primary) 22%);
     box-shadow: 0 24px 48px -38px color-mix(in oklab, var(--primary) 48%, transparent);
-    transform: translateY(-3px) scale(1.003);
+    transform: translateY(-3px);
   }
 
   .payment-alert-card {
@@ -451,7 +451,7 @@
   }
 
   .recurring-rule-card:hover {
-    transform: translateY(-5px) scale(1.012);
+    transform: translateY(-4px);
     border-color: color-mix(in oklab, var(--border) 42%, var(--primary) 58%);
     background: linear-gradient(145deg,
       color-mix(in oklab, var(--card) 90%, var(--primary) 10%),
@@ -488,7 +488,7 @@
   }
 
   .dark .glass-card:hover {
-    transform: translateY(-3px) scale(1.003);
+    transform: translateY(-3px);
     border-color: color-mix(in oklab, var(--border) 55%, var(--primary) 45%);
     box-shadow: 0 26px 58px -38px color-mix(in oklab, var(--primary) 42%, transparent);
   }
@@ -517,7 +517,6 @@
 
   .panel-hero:hover:not(.panel-hero-tilt) {
     translate: 0 -3px;
-    scale: 1.003;
   }
 
   .dark .panel-hero {
@@ -534,13 +533,13 @@
     display: flex;
     justify-content: space-between;
     color: var(--muted-foreground);
-    font-size: 8px;
-    letter-spacing: .12em;
+    font-size: 10px;
+    letter-spacing: .1em;
   }
   .dashboard-sparkline-label { align-items: center; justify-content: flex-start; gap: .4rem; margin: 0 0 .25rem .1rem; }
   .dashboard-sparkline-mark { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px color-mix(in oklab, var(--primary) 75%, transparent); }
-  .dashboard-sparkline-3d { display: block; width: 100%; height: 82px; overflow: visible; transform: perspective(520px) rotateX(14deg) rotateY(-14deg) rotateZ(-2deg) scale(1.04); transform-origin: 50% 58%; transform-style: preserve-3d; filter: drop-shadow(5px 8px 5px color-mix(in oklab, var(--primary) 22%, transparent)); animation: spark-chart-float 5s ease-in-out infinite; }
-  .dashboard-sparkline-axis { margin: .2rem .1rem 0; font-size: 7px; }
+  .dashboard-sparkline-3d { display: block; width: 100%; height: 82px; overflow: visible; transform: perspective(520px) rotateX(14deg) rotateY(-14deg) rotateZ(-2deg); transform-origin: 50% 58%; filter: drop-shadow(5px 8px 5px color-mix(in oklab, var(--primary) 22%, transparent)); animation: spark-chart-float 5s ease-in-out infinite; }
+  .dashboard-sparkline-axis { margin: .2rem .1rem 0; font-size: 9.5px; }
   .spark-3d-orbit { fill: none; stroke: color-mix(in oklab, var(--primary) 26%, transparent); stroke-width: .7; stroke-dasharray: 2 3; transform-box: fill-box; transform-origin: center; animation: spark-orbit-turn 18s linear infinite; }
   .spark-3d-platform { fill: color-mix(in oklab, var(--surface-2) 82%, var(--primary)); stroke: color-mix(in oklab, var(--primary) 28%, transparent); stroke-width: .8; }
   .spark-3d-platform-edge { fill: color-mix(in oklab, var(--primary) 15%, var(--card)); stroke: color-mix(in oklab, var(--primary) 25%, transparent); stroke-width: .7; }
@@ -558,12 +557,12 @@
   .spark-3d-trend { fill: none; stroke: var(--foreground); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 220; stroke-dashoffset: 220; opacity: .72; filter: drop-shadow(0 0 3px color-mix(in oklab, var(--mint) 80%, transparent)); animation: spark-line-in 1.25s .35s cubic-bezier(.2,.7,.2,1) forwards; }
   .spark-3d-pulse { fill: var(--mint); stroke: var(--primary); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: spark-dot-pulse 2.4s 1.3s ease-in-out infinite; }
 
-  .category-donut-stage { isolation: isolate; perspective: 900px; transform: perspective(800px) rotateX(7deg) rotateY(-5deg); transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-  .category-donut-stage:hover { transform: perspective(800px) rotateX(2deg) rotateY(0deg) translateY(-2px) scale(1.015); }
+  .category-donut-stage { isolation: isolate; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .category-donut-stage:hover { transform: translateY(-3px); }
   .category-donut-aura { position: absolute; z-index: -1; inset: 20px 12%; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--primary) 12%, transparent), transparent 68%); animation: donut-aura 4s ease-in-out infinite; }
   .category-donut-cell { transform-origin: center; transition: opacity .25s ease, stroke-width .25s ease; }
   .category-donut-cell:hover { opacity: .92; }
-  .category-donut-caption { color: var(--muted-foreground); font-size: 8px; font-weight: 600; letter-spacing: .13em; }
+  .category-donut-caption { color: var(--muted-foreground); font-size: 10px; font-weight: 600; letter-spacing: .11em; }
   .category-donut-center-rule { width: 23px; height: 1px; margin: 3px 0 2px; background: linear-gradient(90deg, transparent, var(--primary), transparent); }
   .category-legend-swatch { box-shadow: 0 0 7px color-mix(in oklab, currentColor 24%, transparent); transition: transform .2s ease, box-shadow .2s ease; }
   button:hover .category-legend-swatch, button:focus-visible .category-legend-swatch { transform: scale(1.3); box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 45%, transparent); }
@@ -571,9 +570,9 @@
   .budget-ring-3d:hover { transform: perspective(620px) rotateX(0deg) rotateY(0deg) scale(1.04); }
   .budget-ring-3d::before { position: absolute; inset: -5px; border: 1px solid color-mix(in oklab, var(--primary) 28%, transparent); border-left-color: transparent; border-radius: inherit; content: ""; transform: rotate(-18deg); }
   .budget-ring-3d::after { position: absolute; top: 4px; right: 27px; width: 7px; height: 7px; border: 1px solid var(--card); border-radius: 50%; background: var(--mint); content: ""; animation: budget-ring-beacon 2.8s ease-in-out infinite; }
-  .budget-ring-core { border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); transform: translateZ(8px); }
+  .budget-ring-core { border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent); }
   .budget-panel-ring { transform: perspective(550px) rotateX(0deg) rotateY(0deg); filter: drop-shadow(0 7px 10px color-mix(in oklab, var(--expense) 14%, transparent)); transition: transform .35s ease, filter .35s ease; }
-  .budget-panel-ring:hover { transform: perspective(550px) scale(1.035); filter: drop-shadow(0 9px 14px color-mix(in oklab, var(--expense) 22%, transparent)); }
+  .budget-panel-ring:hover { transform: translateY(-2px); filter: drop-shadow(0 9px 14px color-mix(in oklab, var(--expense) 22%, transparent)); }
 
   /* Level 3: overlays sit on an opaque surface so controls stay readable. */
   .surface-raised {
@@ -594,7 +593,7 @@
     transition: transform .3s ease, translate .3s ease, scale .3s ease, border-color .3s ease, box-shadow .3s ease;
   }
   .goal-plate:hover {
-    transform: perspective(900px) rotateX(1.8deg) rotateY(-1.2deg) translateY(-5px) scale(1.012);
+    transform: perspective(900px) rotateX(1.2deg) rotateY(-0.8deg) translateY(-5px);
     border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
     box-shadow: 0 28px 60px -38px color-mix(in oklab, var(--primary) 42%, transparent);
   }
@@ -615,11 +614,11 @@
   }
 
   .dark .goal-plate:hover {
-    transform: perspective(900px) rotateX(1.8deg) rotateY(-1.2deg) translateY(-5px) scale(1.012);
+    transform: perspective(900px) rotateX(1.2deg) rotateY(-0.8deg) translateY(-5px);
   }
 
   .dark .recurring-rule-card:hover {
-    transform: translateY(-5px) scale(1.012);
+    transform: translateY(-4px);
   }
 
   /* Inspection depth: a panel turns dimensional only while the pointer is on it. */
@@ -627,10 +626,13 @@
     position: relative;
     --mx: 50%;
     --my: 50%;
-    transform-style: preserve-3d;
-    will-change: transform;
-    /* gsap owns the transform per frame; CSS only eases material properties. */
+    /* Resting surface stays flat and uncomposited so glyphs keep subpixel antialiasing.
+       gsap owns the transform, and only while the pointer is on the panel. */
     transition: box-shadow .3s ease, border-color .3s ease;
+  }
+
+  .inspect-depth[data-inspecting="true"] {
+    will-change: transform;
   }
 
   .inspect-depth::after {
@@ -653,7 +655,7 @@
   }
 
   .inspect-depth[data-inspecting="true"] .depth-child {
-    translate: 0 -1.5px;
+    translate: 0 -2px;
   }
 
   .motion-row {
@@ -795,7 +797,7 @@
 .chat-launcher-glow { isolation: isolate; animation: chat-launcher-float 4.5s ease-in-out infinite; }
 .chat-launcher-glow::before { position: absolute; z-index: -1; inset: -6px; border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent); border-radius: 25px; content: ""; animation: chat-launcher-pulse 2.6s ease-out infinite; }
 .chat-launcher::after { position: absolute; z-index: 0; inset: 1px; border: 1px solid rgb(255 255 255 / .2); border-radius: inherit; background: linear-gradient(145deg, rgb(255 255 255 / .22), transparent 42%, rgb(0 0 0 / .06)); content: ""; pointer-events: none; transform: translateZ(2px); }
-.chat-message-bubble { transform-style: preserve-3d; transition: transform .2s ease, box-shadow .2s ease; }
+.chat-message-bubble { transition: box-shadow .2s ease; }
 .chat-message-bubble:hover { transform: perspective(520px) translateY(-2px) rotateX(2deg) rotateY(-1deg); box-shadow: 0 12px 24px -18px color-mix(in oklab, var(--foreground) 50%, transparent); }
 .chat-message-assistant { box-shadow: 0 5px 14px -12px color-mix(in oklab, var(--foreground) 38%, transparent), inset 0 1px 0 rgb(255 255 255 / .55); }
 @keyframes chat-panel-in { from { opacity: 0; transform: perspective(500px) rotateX(-8deg) translateY(-6px) scale(.97); } to { opacity: 1; transform: perspective(500px) rotateX(0) translateY(0) scale(1); } }
@@ -812,8 +814,11 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground antialiased;
+    /* subpixel-antialiased keeps ClearType/subpixel glyph rendering on;
+       `antialiased` forces grayscale AA and makes small text look blurred. */
+    @apply bg-background text-foreground subpixel-antialiased;
     font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
     overflow-x: clip;
     }
   html {

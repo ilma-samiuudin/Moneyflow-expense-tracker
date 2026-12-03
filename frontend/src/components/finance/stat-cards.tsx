@@ -50,27 +50,64 @@ function useHeroTilt<T extends HTMLElement>() {
     if (!element || reduce) return
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
 
-    gsap.set(element, { transformPerspective: 1000, transformStyle: "preserve-3d" })
+    let engaged = false
+    let rotateX: ((value: number) => void) | null = null
+    let rotateY: ((value: number) => void) | null = null
+    let lift: ((value: number) => void) | null = null
 
-    const rotateX = gsap.quickTo(element, "rotationX", { duration: 0.5, ease: "power2.out" })
-    const rotateY = gsap.quickTo(element, "rotationY", { duration: 0.5, ease: "power2.out" })
-    const lift = gsap.quickTo(element, "y", { duration: 0.32, ease: "power2.out" })
+    // The hero text stays sharp at rest: the 3D layer only exists while hovered.
+    const resetSurface = () => {
+      gsap.set(element, { clearProps: "transform,transformStyle,transformPerspective" })
+      element.style.removeProperty("will-change")
+      rotateX = null
+      rotateY = null
+      lift = null
+    }
+
+    const engage = () => {
+      if (engaged) return
+      engaged = true
+      gsap.killTweensOf(element)
+      element.style.willChange = "transform"
+      gsap.set(element, { transformPerspective: 1000, transformStyle: "preserve-3d" })
+      rotateX = gsap.quickTo(element, "rotationX", { duration: 0.5, ease: "power2.out" })
+      rotateY = gsap.quickTo(element, "rotationY", { duration: 0.5, ease: "power2.out" })
+      lift = gsap.quickTo(element, "y", { duration: 0.32, ease: "power2.out" })
+    }
+
+    const release = () => {
+      if (!engaged) {
+        resetSurface()
+        return
+      }
+      engaged = false
+      gsap.to(element, {
+        rotationX: 0,
+        rotationY: 0,
+        y: 0,
+        duration: 0.32,
+        ease: "power2.out",
+        overwrite: "auto",
+        onComplete: resetSurface,
+      })
+    }
 
     const handleMove = (event: PointerEvent) => {
+      if (!engaged) return
       const rect = element.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
       const offsetX = (event.clientX - rect.left) / rect.width - 0.5
       const offsetY = (event.clientY - rect.top) / rect.height - 0.5
-      rotateX(-offsetY * 1.4)
-      rotateY(offsetX * 1.4)
+      rotateX?.(-offsetY * 1.4)
+      rotateY?.(offsetX * 1.4)
     }
 
-    const handleLeave = () => {
-      rotateX(0)
-      rotateY(0)
-      lift(0)
-    }
+    const handleLeave = () => release()
 
-    const handleEnter = () => lift(-3)
+    const handleEnter = () => {
+      engage()
+      lift?.(-3)
+    }
 
     element.addEventListener("pointerenter", handleEnter)
     element.addEventListener("pointermove", handleMove)
@@ -80,6 +117,9 @@ function useHeroTilt<T extends HTMLElement>() {
       element.removeEventListener("pointerenter", handleEnter)
       element.removeEventListener("pointermove", handleMove)
       element.removeEventListener("pointerleave", handleLeave)
+      gsap.killTweensOf(element)
+      engaged = false
+      resetSurface()
     }
   }, [reduce])
 
@@ -165,7 +205,7 @@ export function StatCards({ overview, trend = [] }: { overview: InsightOverview;
 
       <div
         ref={heroRef}
-        className="panel-hero panel-hero-tilt dashboard-enter-fade dashboard-enter-3 flex items-stretch justify-between gap-4 overflow-hidden px-5 py-4 will-change-transform"
+        className="panel-hero panel-hero-tilt dashboard-enter-fade dashboard-enter-3 flex items-stretch justify-between gap-4 overflow-hidden px-5 py-4"
       >
         <div className="flex min-w-0 flex-col justify-between">
           <p className="text-[13px] text-muted-foreground">Net balance</p>
