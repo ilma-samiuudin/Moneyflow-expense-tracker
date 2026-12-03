@@ -647,9 +647,12 @@
   }
 
 
-  /* Period totals: three amounts on one baseline grid with the arithmetic between them. */
-  .money-summary { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .money-summary-section { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 1.25rem; container-type: inline-size; }
+  /* Period totals. Every amount sits on one shared baseline: at desktop the
+     three cells dissolve into a single grid, so labels, amounts and support
+     lines each take one row across the whole strip and align exactly. The net
+     balance is the hero — larger, heavier and never crowded by the seal. */
+  .money-summary { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .money-summary-section { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 1.25rem; }
   .money-summary-section:not(:first-child) { border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); }
   .money-summary-hero {
     position: relative;
@@ -657,11 +660,12 @@
       radial-gradient(120% 130% at 92% 8%, color-mix(in oklab, var(--mint) 12%, transparent), transparent 62%),
       linear-gradient(155deg, color-mix(in oklab, var(--surface-2) 90%, transparent), color-mix(in oklab, var(--card) 84%, transparent));
   }
+  /* Painted behind the hero column once the strip becomes one grid. */
+  .money-summary-hero-surface { display: none; }
   .money-label { font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
-  /* The amount is sized against its own section, not the viewport, so a long
-     figure shrinks instead of running past the panel edge on any device. */
-  .money-amount { max-width: 100%; overflow: hidden; font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(17px, 11cqi, 26px); line-height: 1.2; white-space: nowrap; }
-  .money-support { min-height: 1.125rem; margin-top: .5rem; font-size: 13px; color: var(--muted-foreground); }
+  .money-amount { max-width: 100%; overflow: hidden; margin-top: .75rem; font-family: var(--font-heading); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(17px, 5.6vw, 26px); line-height: 1.15; white-space: nowrap; }
+  .money-summary-hero .money-amount { font-size: clamp(20px, 6.4vw, 32px); font-weight: 700; letter-spacing: -0.03em; }
+  .money-support { min-height: 1.125rem; margin-top: .75rem; font-size: 13px; color: var(--muted-foreground); }
   /* The net-balance seal: a struck coin lying tilted on the card surface. The
      gauge arc and needle carry the savings rate, so the figure states a fact
      rather than decorating the number. It only appears once the section is
@@ -673,11 +677,11 @@
     --seal-accent: var(--primary);
     position: absolute;
     top: 50%;
-    right: .5rem;
+    right: 1.25rem;
     display: none;
     flex: none;
-    width: 100px;
-    height: 100px;
+    width: 62px;
+    height: 62px;
     perspective: 660px;
     translate: 0 -50%;
     animation: seal-arrive .62s cubic-bezier(.2, .7, .2, 1) both;
@@ -693,17 +697,27 @@
     pointer-events: none;
   }
   .balance-seal.is-deficit { --seal-accent: var(--expense); }
-  @container (min-width: 290px) {
-    .balance-seal { display: block; width: 62px; height: 62px; }
-    .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 72px; }
+  /* The seal keeps its distance from the panel edge and grows with the room
+     it has; the amount beside it reserves exactly that much space. */
+  @media (min-width: 380px) {
+    .balance-seal { display: block; }
+    .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 78px; }
   }
-  @container (min-width: 380px) {
-    .balance-seal { width: 84px; height: 84px; }
-    .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 96px; }
+  @media (min-width: 600px) {
+    .balance-seal { width: 74px; height: 74px; }
+    .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 90px; }
   }
-  @container (min-width: 440px) {
-    .balance-seal { width: 100px; height: 100px; }
+  @media (min-width: 1024px) {
+    .balance-seal { right: 1.5rem; width: 88px; height: 88px; }
+    .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 104px; }
+  }
+  @media (min-width: 1280px) {
+    .balance-seal { width: 96px; height: 96px; }
     .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 112px; }
+  }
+  @media (min-width: 1536px) {
+    .balance-seal { width: 104px; height: 104px; }
+    .money-summary-hero .money-amount, .money-summary-hero .money-support { padding-right: 120px; }
   }
   .balance-seal-scene {
     position: relative;
@@ -816,15 +830,44 @@
   }
   .money-gutter { display: none; }
   .money-summary-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent); padding: .75rem 1.25rem; font-size: 13px; color: var(--muted-foreground); }
-  /* Three columns only once each section is wide enough for a full amount. */
+  /* One grid for the whole strip: three rows shared by all three cells, so the
+     numbers land on a single baseline however their sizes differ. */
   @media (min-width: 1024px) {
-    .money-summary { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1.28fr); }
-    .money-summary-section { padding: 1.5rem; }
+    .money-summary {
+      grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1.55fr);
+      grid-template-rows: auto auto auto;
+      align-items: baseline;
+      row-gap: .85rem;
+      padding: 1.5rem 1.5rem 1.35rem;
+    }
+    .money-summary-section { display: contents; }
     .money-summary-section:not(:first-child) { border-top: 0; }
-    .money-gutter { position: relative; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 15px; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
+    .money-label { grid-row: 1; }
+    .money-amount { grid-row: 2; margin-top: 0; font-size: clamp(19px, 1.9vw, 27px); }
+    .money-support { grid-row: 3; margin-top: 0; }
+    .money-col-1 > * { grid-column: 1; }
+    .money-col-3 > * { grid-column: 3; }
+    .money-col-5 > * { grid-column: 5; }
+    .money-summary-hero .money-amount { font-size: clamp(23px, 2.45vw, 34px); }
+    .money-summary-hero-surface {
+      display: block;
+      grid-column: 5;
+      grid-row: 1 / span 3;
+      align-self: stretch;
+      justify-self: stretch;
+      /* reach the panel edges the padding would otherwise leave bare */
+      margin: -1.5rem -1.5rem -1.35rem 0;
+      background:
+        radial-gradient(120% 130% at 92% 8%, color-mix(in oklab, var(--mint) 12%, transparent), transparent 62%),
+        linear-gradient(155deg, color-mix(in oklab, var(--surface-2) 90%, transparent), color-mix(in oklab, var(--card) 84%, transparent));
+    }
+    .money-gutter { position: relative; display: flex; align-items: center; justify-content: center; align-self: stretch; font-family: var(--font-heading); font-size: 15px; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
+    .money-gutter.money-col-2 { grid-column: 2; grid-row: 1 / span 3; }
+    .money-gutter.money-col-4 { grid-column: 4; grid-row: 1 / span 3; }
     .money-gutter::before, .money-gutter::after { position: absolute; left: 50%; width: 1px; height: 56px; background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--border) 90%, transparent), transparent); content: ""; }
     .money-gutter::before { bottom: calc(50% + 14px); }
     .money-gutter::after { top: calc(50% + 14px); }
+    .money-summary-footer { padding: .75rem 1.5rem; }
   }
 
   .page-enter { animation: page-enter .4s cubic-bezier(.2,.7,.2,1) backwards; }

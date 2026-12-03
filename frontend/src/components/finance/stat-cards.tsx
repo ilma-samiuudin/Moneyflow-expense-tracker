@@ -55,6 +55,7 @@ function MoneySection({
   tone,
   negative,
   savingsRate,
+  column,
 }: {
   label: string
   value: number
@@ -62,13 +63,20 @@ function MoneySection({
   tone: MoneyTone
   negative?: boolean
   savingsRate?: number
+  column: "1" | "3" | "5"
 }) {
   return (
-    <div className={cn("money-summary-section", tone === "balance" && "money-summary-hero")}>
+    <div
+      className={cn(
+        "money-summary-section",
+        `money-col-${column}`,
+        tone === "balance" && "money-summary-hero",
+      )}
+    >
       <p className="money-label">{label}</p>
       <p
         className={cn(
-          "money-amount mt-3 min-w-0",
+          "money-amount min-w-0",
           tone === "income" && "text-income",
           negative && "text-expense",
         )}
@@ -95,24 +103,28 @@ export function StatCards({ overview }: { overview: InsightOverview }) {
     <section aria-label="Period totals" className="dashboard-enter dashboard-enter-1">
       <div ref={depthRef} className="dashboard-surface inspect-depth overflow-hidden">
         <div className="money-summary">
-          <MoneySection label="Income" tone="income" value={overview.total_income} />
+          <span className="money-summary-hero-surface" aria-hidden="true" />
 
-          <span className="money-gutter" aria-hidden="true">
+          <MoneySection column="1" label="Income" tone="income" value={overview.total_income} />
+
+          <span className="money-gutter money-col-2" aria-hidden="true">
             −
           </span>
 
           <MoneySection
+            column="3"
             label="Expense"
             tone="expense"
             value={overview.total_expense}
             support={`Avg ${formatMoney(overview.average_daily_spend)}/day`}
           />
 
-          <span className="money-gutter" aria-hidden="true">
+          <span className="money-gutter money-col-4" aria-hidden="true">
             =
           </span>
 
           <MoneySection
+            column="5"
             label="Net balance"
             tone="balance"
             value={overview.balance}
