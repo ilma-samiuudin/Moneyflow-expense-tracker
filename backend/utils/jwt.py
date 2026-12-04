@@ -13,6 +13,20 @@ SECRET_KEY = os.getenv("SECRET_KEY") or ""
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY is not set in the environment")
 
+# A short or copied key lets anyone forge a session token. Never fail the boot
+# over it in development, but say it loudly once.
+_PLACEHOLDER_SECRETS = {
+    "secret",
+    "changeme",
+    "replace_with_a_long_random_secret",
+    "my_super_secret_expense_tracker_key_123",
+}
+if SECRET_KEY in _PLACEHOLDER_SECRETS or len(SECRET_KEY) < 32:
+    print(
+        "[security] SECRET_KEY is short or a placeholder. Generate one with:\n"
+        "  python -c \"import secrets; print(secrets.token_hex(32))\""
+    )
+
 ALGORITHM = "HS256"
 
 # Session ko lamba rakha hai taake har baar login na karna pare (default 30 din).

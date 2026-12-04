@@ -20,7 +20,7 @@ import { apiErrorMessage } from "@/lib/api"
 import { useCategories, useDashboard, useRecurring, useTopCategories, useTrend } from "@/lib/queries"
 import type { Transaction } from "@/lib/types"
 import { usePrefsStore } from "@/store/prefs"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 
 function isDueToday(value: string) {
   const due = new Date(value)

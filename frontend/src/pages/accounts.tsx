@@ -31,7 +31,7 @@ import { apiErrorMessage } from "@/lib/api"
 import { formatMoney, roundMoney } from "@/lib/format"
 import { useAccounts, useDeleteAccount } from "@/lib/queries"
 import type { Account } from "@/lib/types"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 import { cn } from "@/lib/utils"
 
 function AccountRow({

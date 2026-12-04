@@ -3,7 +3,7 @@ import { ArrowRight, Plus, ReceiptText } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { formatDate, formatMoney } from "@/lib/format"
 import type { Category, Transaction } from "@/lib/types"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 import { cn } from "@/lib/utils"
 
 export function RecentTransactions({

@@ -1,5 +1,5 @@
 import { BrandLockup } from "@/components/brand-lockup"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 
 export function CapabilitiesPage() {
   const stageRef = useInspectDepth<HTMLDivElement>(0.2)

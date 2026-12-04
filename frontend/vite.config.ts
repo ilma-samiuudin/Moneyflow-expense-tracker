@@ -30,7 +30,7 @@ export default defineConfig({
             },
             {
               name: 'vendor-ui',
-              test: /node_modules[\\/](@radix-ui|@base-ui|@floating-ui|sonner|lucide-react|zustand)[\\/]/,
+              test: /node_modules[\\/](@base-ui|@floating-ui|sonner|lucide-react|zustand)[\\/]/,
             },
           ],
         },

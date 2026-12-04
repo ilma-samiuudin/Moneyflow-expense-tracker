@@ -7,7 +7,7 @@ import { formatMoney, formatMonth } from "@/lib/format"
 import { CHART_COLORS, EXPENSE_COLOR, INCOME_COLOR } from "@/lib/palette"
 import { useSetBudget } from "@/lib/queries"
 import type { BudgetStatus, Goal } from "@/lib/types"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 
 function Ring({
   percent,

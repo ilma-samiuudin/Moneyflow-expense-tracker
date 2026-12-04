@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { BrandLockup } from "@/components/brand-lockup"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 
 const POINTS = ["Email and password sign-in", "Income and expense records", "Period totals"]
 

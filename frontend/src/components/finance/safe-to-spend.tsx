@@ -1,7 +1,7 @@
 import { CalendarClock, PiggyBank, ShieldCheck, WalletCards } from "lucide-react"
 import { formatMoney } from "@/lib/format"
 import type { SafeToSpend } from "@/lib/types"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 
 export function SafeToSpendPanel({ summary }: { summary: SafeToSpend }) {
   const shortfall = summary.safe_to_spend < 0

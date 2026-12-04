@@ -31,7 +31,7 @@ import { PeriodSelector } from "@/components/period-selector"
 import { ScrollToTop } from "@/components/scroll-to-top"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
-import { useDefaultMonth } from "@/lib/use-default-month"
+import { useDefaultMonth } from "@/hooks/use-default-month"
 import { useAuthStore } from "@/store/auth"
 import { usePrefsStore } from "@/store/prefs"
 

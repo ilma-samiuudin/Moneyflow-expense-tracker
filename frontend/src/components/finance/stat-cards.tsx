@@ -3,7 +3,7 @@ import { animate, useReducedMotion } from "motion/react"
 import { BalanceSeal } from "@/components/finance/balance-seal"
 import { formatMoney, formatMonth } from "@/lib/format"
 import type { InsightOverview } from "@/lib/types"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 import { cn } from "@/lib/utils"
 
 function useCountUp(value: number) {

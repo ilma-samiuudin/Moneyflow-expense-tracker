@@ -28,7 +28,7 @@ import { usePrefsStore } from "@/store/prefs"
 import { cn } from "@/lib/utils"
 import { downloadBlob, reportsApi } from "@/lib/api"
 import { monthRange, roundMoney } from "@/lib/format"
-import { useInspectDepth } from "@/lib/use-inspect-depth"
+import { useInspectDepth } from "@/hooks/use-inspect-depth"
 
 function Fact({
   label,
