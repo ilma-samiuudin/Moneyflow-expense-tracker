@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import { currentMonth } from "@/lib/format"
+import { safePersistStorage } from "@/lib/safe-storage"
 
 export type Theme = "light" | "dark"
 export type Colorway = "olive" | "ocean" | "plum"
@@ -31,6 +32,7 @@ export const usePrefsStore = create<PrefsState>()(
     {
       name: "expense-tracker-prefs",
       version: 1,
+      storage: safePersistStorage(),
       migrate: (persistedState) => ({
         ...(persistedState as Partial<PrefsState>),
         theme: "light",

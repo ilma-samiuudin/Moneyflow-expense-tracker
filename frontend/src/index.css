@@ -848,6 +848,9 @@
     .money-col-1 > * { grid-column: 1; }
     .money-col-3 > * { grid-column: 3; }
     .money-col-5 > * { grid-column: 5; }
+    /* the hero column is the only one with a painted panel, so its text needs
+       the same inset from that panel edge that the others get from the card */
+    .money-col-5 > *:not(.balance-seal) { padding-left: 1.5rem; }
     .money-summary-hero .money-amount { font-size: clamp(23px, 2.45vw, 34px); }
     .money-summary-hero-surface {
       display: block;

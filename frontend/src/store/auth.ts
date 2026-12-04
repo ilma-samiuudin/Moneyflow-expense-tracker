@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
+import { safePersistStorage } from "@/lib/safe-storage"
 import type { User } from "@/lib/types"
 
 interface AuthState {
@@ -21,6 +22,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "expense-tracker-auth",
+      storage: safePersistStorage(),
       partialize: (state) => ({ token: state.token, user: state.user }),
     },
   ),
