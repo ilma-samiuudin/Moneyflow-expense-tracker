@@ -3,16 +3,24 @@ const compactNumber = new Intl.NumberFormat("en-PK", {
   maximumFractionDigits: 1,
 })
 
+/** A non-breaking space keeps "Rs" married to its figure on every line. */
+const NBSP = "\u00A0"
+
 export function formatMoney(value: number, precise = false) {
   const amount = new Intl.NumberFormat("en-PK", {
     minimumFractionDigits: precise ? 2 : Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(value)
-  return `Rs ${amount}`
+  return `Rs${NBSP}${amount}`
 }
 
 export function currencySymbol() {
-  return "Rs "
+  return `Rs${NBSP}`
+}
+
+/** Cent-accurate arithmetic for figures that are totalled in the browser. */
+export function roundMoney(value: number) {
+  return Math.round((Number(value) || 0) * 100) / 100
 }
 
 export function formatCompact(value: number) {

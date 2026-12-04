@@ -203,7 +203,7 @@ export function TransactionsPage() {
             {formatMonth(month)}
             <span className="mx-1.5 text-border">|</span>
             {rows.length} shown{hasNext ? "+" : ""}
-            {categoryName ? ` Â· ${categoryName}` : ""}
+            {categoryName ? ` · ${categoryName}` : ""}
           </p>
           <p className="text-[12px] text-muted-foreground">
             Page <span className="tabular">{page + 1}</span>
@@ -262,7 +262,7 @@ export function TransactionsPage() {
                               isIncome ? "text-income" : "text-foreground",
                             )}
                           >
-                            {isIncome ? "+" : "−"}
+                            {isIncome ? "+\u00A0" : "−\u00A0"}
                             {formatMoney(Number(transaction.amount))}
                           </span>
                         </span>
@@ -345,7 +345,7 @@ export function TransactionsPage() {
                         isIncome ? "text-income" : "text-foreground",
                       )}
                     >
-                      {isIncome ? "+" : "âˆ’"}
+                      {isIncome ? "+\u00A0" : "−\u00A0"}
                       {formatMoney(Number(transaction.amount))}
                     </TableCell>
                     <TableCell className="text-right">

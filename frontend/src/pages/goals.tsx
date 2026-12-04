@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { apiErrorMessage } from "@/lib/api"
-import { formatDate, formatMoney } from "@/lib/format"
+import { formatDate, formatMoney, roundMoney } from "@/lib/format"
 import { useDeleteGoal, useGoals, useUpdateGoal } from "@/lib/queries"
 import type { Goal } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -57,7 +57,7 @@ function GoalPlate({
 }) {
   const target = Number(goal.target_amount)
   const saved = Number(goal.saved_amount)
-  const remaining = Math.max(target - saved, 0)
+  const remaining = roundMoney(Math.max(target - saved, 0))
   const percent = Math.min(Math.max(goal.progress_percent, 0), 100)
   const left = daysLeft(goal.deadline)
   const overdue = left !== null && left < 0
@@ -80,8 +80,10 @@ function GoalPlate({
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-medium leading-tight">{goal.name}</p>
-            <p className="tabular mt-1 text-[11px] text-muted-foreground">
-              {formatMoney(saved)} of {formatMoney(target)}
+            <p className="tabular mt-1 flex flex-wrap items-baseline text-[11px] text-muted-foreground">
+              <span>{formatMoney(saved)}</span>
+              <span className="mx-[0.32em]">of</span>
+              <span>{formatMoney(target)}</span>
             </p>
           </div>
 
@@ -129,7 +131,7 @@ function GoalPlate({
           ) : (
             <>
               {left} days left
-              {goal.deadline ? ` Ã‚Â· ${formatDate(goal.deadline)}` : ""}
+              {goal.deadline ? `\u00A0· ${formatDate(goal.deadline)}` : ""}
             </>
           )}
         </p>
@@ -167,7 +169,7 @@ function GoalPlate({
                 onClick={onCancelAdding}
                 aria-label="Cancel"
               >
-                <span className="text-[13px] leading-none">Ãƒâ€”</span>
+                <span className="text-[13px] leading-none">×</span>
               </Button>
             </form>
             {remaining > 0 && (
@@ -232,8 +234,8 @@ export function GoalsPage() {
     () =>
       list.reduce(
         (acc, goal) => ({
-          target: acc.target + Number(goal.target_amount),
-          saved: acc.saved + Number(goal.saved_amount),
+          target: roundMoney(acc.target + Number(goal.target_amount)),
+          saved: roundMoney(acc.saved + Number(goal.saved_amount)),
         }),
         { target: 0, saved: 0 },
       ),
@@ -277,29 +279,34 @@ export function GoalsPage() {
   }, [openGoals])
 
   const saveMoney = (goal: Goal) => {
-    const value = Number(amount.replace(/,/g, ""))
+    const value = roundMoney(Number(amount.replace(/,/g, "")))
+    const remainingToSave = roundMoney(Number(goal.target_amount) - Number(goal.saved_amount))
     if (!value || value <= 0) {
       toast.error("Amount must be greater than 0")
       return
     }
-    if (value > Number(goal.target_amount) - Number(goal.saved_amount)) {
-      toast.error(`You can add up to ${formatMoney(Number(goal.target_amount) - Number(goal.saved_amount))}`)
+    if (value > remainingToSave) {
+      toast.error(`You can add up to ${formatMoney(remainingToSave)}`)
       return
     }
 
     updateGoal.mutate(
       {
         id: goal.id,
-        payload: { saved_amount: Number(goal.saved_amount) + value },
+        payload: { saved_amount: roundMoney(Number(goal.saved_amount) + value) },
       },
       {
         onSuccess: () => {
-          const total = Number(goal.saved_amount) + value
+          const total = roundMoney(Number(goal.saved_amount) + value)
           if (total >= Number(goal.target_amount)) {
             setCelebrating(true)
             window.setTimeout(() => setCelebrating(false), 2200)
           }
-          toast.success(total >= Number(goal.target_amount) ? `Ã°Å¸Å½â€° ${goal.name} goal completed!` : `${formatMoney(value)} added to ${goal.name}`)
+          toast.success(
+            total >= Number(goal.target_amount)
+              ? `${goal.name} goal completed!`
+              : `${formatMoney(value)} added to ${goal.name}`,
+          )
           setAddingTo(null)
           setAmount("")
         },
@@ -341,17 +348,16 @@ export function GoalsPage() {
       <section className="panel-hero flex flex-wrap items-end justify-between gap-3 p-4">
         <div>
           <p className="text-[11px] text-muted-foreground">Saved across goals</p>
-          <p className="tabular text-[22px] font-semibold tracking-tight leading-tight">
+          <p className="tabular text-[22px] font-semibold leading-tight tracking-[-0.01em]">
             {formatMoney(totals.saved)}
-            <span className="text-[13px] font-normal text-muted-foreground">
-              {" "}
+            <span className="ms-[0.35em] text-[13px] font-normal text-muted-foreground">
               of {formatMoney(totals.target)}
             </span>
           </p>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
             {list.length} {list.length === 1 ? "goal" : "goals"}
             {totals.target > totals.saved
-              ? ` Ã‚Â· ${formatMoney(totals.target - totals.saved)} still to save`
+              ? `\u00A0· ${formatMoney(roundMoney(totals.target - totals.saved))} still to save`
               : ""}
           </p>
         </div>
@@ -445,7 +451,7 @@ export function GoalsPage() {
           <DialogHeader>
             <DialogTitle className="text-[15px]">Delete goal</DialogTitle>
             <DialogDescription className="text-[12.5px]">
-              {pendingDelete?.name} Ã‚Â· {formatMoney(Number(pendingDelete?.saved_amount ?? 0))} saved.
+              {pendingDelete?.name} · {formatMoney(Number(pendingDelete?.saved_amount ?? 0))} saved.
               Deleting it removes the saved progress.
             </DialogDescription>
           </DialogHeader>

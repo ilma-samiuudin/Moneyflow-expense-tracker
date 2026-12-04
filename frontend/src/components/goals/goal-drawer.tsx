@@ -16,7 +16,7 @@ import {
 import { apiErrorMessage } from "@/lib/api"
 import { useCreateGoal, useUpdateGoal } from "@/lib/queries"
 import type { Goal } from "@/lib/types"
-import { currencySymbol, formatMoney, todayISO } from "@/lib/format"
+import { currencySymbol, formatMoney, roundMoney, todayISO } from "@/lib/format"
 
 const schema = z.object({
   name: z.string().min(2, "Enter a goal name"),
@@ -193,7 +193,7 @@ export function GoalDrawer({
             />
             <p className="tabular mt-1.5 text-[10.5px] text-muted-foreground">
               {target > 0
-                ? `${Math.round(percent)}% funded Â· ${saved >= target ? "target reached" : `${formatMoney(target - saved)} left`}`
+                ? `${Math.round(percent)}% funded · ${saved >= target ? "target reached" : `${formatMoney(roundMoney(target - saved))} left`}`
                 : "Progress appears once a target is set."}
             </p>
           </div>

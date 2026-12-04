@@ -221,7 +221,7 @@ export function RecurringPage() {
                       isIncome && "text-income",
                     )}
                   >
-                    {isIncome ? "+" : "−"}
+                    {isIncome ? "+\u00A0" : "−\u00A0"}
                     {formatMoney(Number(rule.amount))}
                   </p>
                   <p className="tabular mt-0.5 text-[10.5px] text-muted-foreground">

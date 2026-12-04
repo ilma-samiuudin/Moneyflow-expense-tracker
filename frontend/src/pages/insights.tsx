@@ -27,7 +27,7 @@ import {
 import { usePrefsStore } from "@/store/prefs"
 import { cn } from "@/lib/utils"
 import { downloadBlob, reportsApi } from "@/lib/api"
-import { monthRange } from "@/lib/format"
+import { monthRange, roundMoney } from "@/lib/format"
 import { useInspectDepth } from "@/lib/use-inspect-depth"
 
 function Fact({
@@ -76,13 +76,14 @@ export function InsightsPage() {
     () => Math.max(...(topCategories.data ?? []).map((item) => item.share_percent), 0),
     [topCategories.data],
   )
-  const weeklySpend = useMemo(() => Array.from({ length: 5 }, (_, index) => {
+  const daysInMonth = overview.data?.days_in_month ?? 31
+  const weeklySpend = useMemo(() => Array.from({ length: Math.ceil(daysInMonth / 7) }, (_, index) => {
     const from = index * 7 + 1
-    const to = index === 4 ? 31 : from + 6
+    const to = Math.min(from + 6, daysInMonth)
     const total = (daily.data ?? []).filter((point) => point.day >= from && point.day <= to)
       .reduce((sum, point) => sum + Number(point.total_amount), 0)
-    return { label: `Week ${index + 1}`, range: `${from}–${to}`, total }
-  }), [daily.data])
+    return { label: `Week ${index + 1}`, range: `${from}–${to}`, total: roundMoney(total) }
+  }), [daily.data, daysInMonth])
   const weeklyMax = Math.max(...weeklySpend.map((week) => week.total), 1)
 
   return (
@@ -238,7 +239,7 @@ export function InsightsPage() {
 
       <section className="glass-card page-card-in p-4" style={{ animationDelay: "280ms" }}>
         <div className="flex items-center justify-between"><h2 className="text-[13px] font-semibold tracking-tight">Weekly spending</h2><span className="text-[11.5px] text-muted-foreground">{formatMonth(month)}</span></div>
-        <div className="mt-4 grid grid-cols-5 gap-3">{weeklySpend.map((week)=><div key={week.label} className="group flex min-w-0 flex-col items-center gap-2" title={`${week.label} (${week.range}): ${formatMoney(week.total)}`}><span className="text-center text-[10px] text-muted-foreground">{formatMoney(week.total)}</span><div className="flex h-28 w-full items-end justify-center rounded-lg bg-secondary/50 px-2"><div className="w-full max-w-12 rounded-t-lg bg-gradient-to-t from-primary to-[color-mix(in_oklab,var(--mint)_70%,var(--primary))] transition-[height] duration-700" style={{height:`${Math.max(week.total ? 8 : 0,week.total/weeklyMax*100)}%`}}/></div><span className="text-center text-[10px] text-muted-foreground">{week.label}</span></div>)}</div>
+        <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(weeklySpend.length, 1)}, minmax(0, 1fr))` }}>{weeklySpend.map((week)=><div key={week.label} className="group flex min-w-0 flex-col items-center gap-2" title={`${week.label} (${week.range}): ${formatMoney(week.total)}`}><span className="text-center text-[10px] text-muted-foreground">{formatMoney(week.total)}</span><div className="flex h-28 w-full items-end justify-center rounded-lg bg-secondary/50 px-2"><div className="w-full max-w-12 rounded-t-lg bg-gradient-to-t from-primary to-[color-mix(in_oklab,var(--mint)_70%,var(--primary))] transition-[height] duration-700" style={{height:`${Math.max(week.total ? 8 : 0,week.total/weeklyMax*100)}%`}}/></div><span className="text-center text-[10px] text-muted-foreground">{week.label}</span></div>)}</div>
       </section>
 
       <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr]">

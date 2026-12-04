@@ -110,7 +110,7 @@ export function AccountDrawer({
             {isEditing ? "Edit account" : "New account"}
           </SheetTitle>
           <SheetDescription className="text-[12px]">
-            Balance = opening balance + income âˆ’ expense + transfers.
+            Balance = opening balance + income − expense + transfers.
           </SheetDescription>
         </SheetHeader>
 

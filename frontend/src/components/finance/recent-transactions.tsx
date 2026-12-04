@@ -94,7 +94,7 @@ export function RecentTransactions({
                       isIncome ? "text-income" : "text-foreground",
                     )}
                   >
-                    {isIncome ? "+" : "−"}
+                    {isIncome ? "+\u00A0" : "−\u00A0"}
                     {formatMoney(Number(transaction.amount))}
                   </span>
                 </button>

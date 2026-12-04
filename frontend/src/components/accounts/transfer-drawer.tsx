@@ -200,7 +200,7 @@ export function TransferDrawer({
             />
             {to && (
               <p className="tabular mt-1 text-[10.5px] text-muted-foreground">
-                {accountTypeMeta(to.type).label} Â· current balance {formatMoney(Number(to.balance))}
+                {accountTypeMeta(to.type).label} · current balance {formatMoney(Number(to.balance))}
               </p>
             )}
             {errors.to_account_id && (
@@ -230,7 +230,7 @@ export function TransferDrawer({
             )}
             {from && to ? (
               <p className="tabular mt-1.5 text-[10.5px] text-muted-foreground">
-                {from.name} {formatMoney(Number(from.balance))} â†’ {to.name}{" "}
+                {from.name} {formatMoney(Number(from.balance))} → {to.name}{` `}
                 {formatMoney(Number(to.balance))}
               </p>
             ) : null}

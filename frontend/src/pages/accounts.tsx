@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ACCOUNT_TYPES, accountTypeMeta } from "@/lib/account-meta"
 import { apiErrorMessage } from "@/lib/api"
-import { formatMoney } from "@/lib/format"
+import { formatMoney, roundMoney } from "@/lib/format"
 import { useAccounts, useDeleteAccount } from "@/lib/queries"
 import type { Account } from "@/lib/types"
 import { useInspectDepth } from "@/lib/use-inspect-depth"
@@ -157,7 +157,7 @@ export function AccountsPage() {
   )
 
   const netWorth = useMemo(
-    () => list.reduce((sum, account) => sum + Number(account.balance), 0),
+    () => roundMoney(list.reduce((sum, account) => sum + Number(account.balance), 0)),
     [list],
   )
 
@@ -168,7 +168,7 @@ export function AccountsPage() {
         return {
           ...type,
           count: group.length,
-          total: group.reduce((sum, account) => sum + Number(account.balance), 0),
+          total: roundMoney(group.reduce((sum, account) => sum + Number(account.balance), 0)),
         }
       }).filter((type) => type.count > 0),
     [list],
