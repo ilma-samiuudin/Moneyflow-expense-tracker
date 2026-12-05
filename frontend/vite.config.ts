@@ -42,7 +42,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      // /api/* frontend ke same origin se backend tak jaata hai — CORS aur host ka jhanjhat khatam
+      // Forward /api/* requests to the backend without requiring CORS configuration.
       '/api': {
         target: backendTarget,
         changeOrigin: true,

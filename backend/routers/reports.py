@@ -169,7 +169,7 @@ def export_report(
     export_format = format.lower()
 
     if export_format not in ["csv", "pdf"]:
-        raise HTTPException(status_code=400, detail="Format csv ya pdf hona chahiye")
+        raise HTTPException(status_code=400, detail="Format must be CSV or PDF.")
 
     transactions = fetch_transactions(db, current_user.id, start_date, end_date, type, category_id, q)
     total_income, total_expense, balance = build_totals(transactions)

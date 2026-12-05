@@ -85,7 +85,7 @@ def get_transaction(
 
     if month:
         if not is_valid_month(month):
-            raise HTTPException(status_code=400, detail="Month YYYY-MM format me hona chahiye")
+            raise HTTPException(status_code=400, detail="Month must use the YYYY-MM format.")
 
         start, end = month_bounds(month)
 

@@ -1064,12 +1064,9 @@
         radial-gradient(120% 130% at 92% 8%, color-mix(in oklab, var(--mint) 12%, transparent), transparent 62%),
         linear-gradient(155deg, color-mix(in oklab, var(--surface-2) 90%, transparent), color-mix(in oklab, var(--card) 84%, transparent));
     }
-    .money-gutter { position: relative; display: flex; align-items: center; justify-content: center; align-self: stretch; font-family: var(--font-heading); font-size: 15px; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
+    .money-gutter { position: relative; display: flex; align-items: center; justify-content: center; align-self: stretch; border-left: 1px solid color-mix(in oklab, var(--foreground) 22%, var(--border)); font-family: var(--font-heading); font-size: 15px; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
     .money-gutter.money-col-2 { grid-column: 2; grid-row: 1 / span 3; }
     .money-gutter.money-col-4 { grid-column: 4; grid-row: 1 / span 3; }
-    .money-gutter::before, .money-gutter::after { position: absolute; left: 50%; width: 1px; height: 64px; background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--foreground) 22%, var(--border)) 30%, color-mix(in oklab, var(--foreground) 22%, var(--border)) 70%, transparent); content: ""; }
-    .money-gutter::before { bottom: calc(50% + 14px); }
-    .money-gutter::after { top: calc(50% + 14px); }
     .money-summary-footer { padding: .75rem 1.5rem; }
   }
 

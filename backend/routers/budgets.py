@@ -17,7 +17,7 @@ def set_budget(
 ):
 
     if not is_valid_month(budget_data.month):
-        raise HTTPException(status_code=400, detail="Month YYYY-MM format me hona chahiye")
+        raise HTTPException(status_code=400, detail="Month must use the YYYY-MM format.")
     if budget_data.monthly_limit <= 0:
         raise HTTPException(status_code=400, detail="Budget limit must be greater than 0")
     if budget_data.category_id is not None and not db.query(models.Category).filter(
@@ -74,7 +74,7 @@ def get_budget_status(
 ):
 
     if not is_valid_month(month):
-        raise HTTPException(status_code=400, detail="Month YYYY-MM format me hona chahiye")
+        raise HTTPException(status_code=400, detail="Month must use the YYYY-MM format.")
 
     return _budget_status(month, db, current_user, category_id)
 

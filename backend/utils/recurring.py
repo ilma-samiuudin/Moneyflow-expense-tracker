@@ -54,7 +54,7 @@ def notify_missing_account(db: Session, rule: models.RecurringRule, run_date: da
 
 
 def generate_due_transactions(db: Session, user_id=None, include_unpaid_bills=False):
-    """Jitne recurring rules ki date nikal chuki hai, unki transactions bana deta hai."""
+    """Create transactions for active recurring rules that are due."""
     now = datetime.now()
 
     query = db.query(models.RecurringRule).filter(

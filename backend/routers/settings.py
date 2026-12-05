@@ -39,7 +39,7 @@ def update_settings(
 ):
 
     if settings_data.theme not in THEMES:
-        raise HTTPException(status_code=400, detail="Theme light ya dark honi chahiye")
+        raise HTTPException(status_code=400, detail="Theme must be light or dark.")
 
     settings = get_or_create_settings(db, current_user.id)
     setattr(settings, "theme", settings_data.theme)

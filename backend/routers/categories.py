@@ -125,7 +125,7 @@ def delete_category(
     if transactions:
         raise HTTPException(
             status_code=409,
-            detail=f"Is category me {transactions} transactions hain, pehle unhe hatao ya doosri category do"
+            detail=f"This category has {transactions} transactions. Remove or reassign them before deleting the category."
         )
 
     rules = db.query(models.RecurringRule).filter(
@@ -135,7 +135,7 @@ def delete_category(
     if rules:
         raise HTTPException(
             status_code=409,
-            detail=f"Is category par {rules} recurring rules hain, pehle unhe hatao"
+            detail=f"This category is used by {rules} recurring rules. Remove or reassign them before deleting the category."
         )
 
     db.delete(category)

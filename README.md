@@ -1,74 +1,65 @@
-# Expense Tracker
+# MoneyFlow Expense Tracker
 
-Personal expense tracker — FastAPI + Neon PostgreSQL backend, React + Vite + Tailwind v4 frontend.
+A personal finance app for tracking income, expenses, accounts, budgets, and recurring payments. It uses FastAPI and PostgreSQL on the backend, with React and Vite on the frontend.
 
-## Roz start karna
+## Start the app
 
-Sabse aasan tareeqa (VS Code): project folder kholo — `Start expense tracker` task khud chal jata hai
-aur backend (8000) + frontend (5173) dono start ho jate hain. Ek dafa "Allow automatic tasks" par
-Allow karna hoga.
+In VS Code, open the project folder and run the **Start expense tracker** task. It starts the backend on port 8000 and the frontend on port 5173. If prompted, allow automatic tasks.
 
-Ya terminal me:
+You can also start both servers from PowerShell:
 
 ```powershell
 .\start-dev.ps1
 ```
 
-Isse do window khulti hain: backend `http://127.0.0.1:8000` par aur frontend `http://localhost:5173` par.
-
-## Alag alag chalana
+To start them separately:
 
 ```powershell
-# backend
+# Backend
 cd backend
 python -m uvicorn main:app --port 8000 --host 0.0.0.0 --reload
 
-# frontend (doosri terminal)
+# Frontend (open a second terminal)
 cd frontend
 npm run dev
 ```
 
-## Setup (sirf pehli dafa)
+## First-time setup
+
+Install the backend and frontend dependencies, then create the database tables:
 
 ```powershell
 cd backend
 pip install -r requirements.txt
-python migrations.py          # tables + indexes
+python migrations.py
 
 cd ..\frontend
 npm install
 ```
 
-After pulling a code update that changes the database schema, run `python migrations.py` again from `backend` before starting the API. This applies account/category budget fields and safely consolidates duplicate category and notification rows.
+Set `DATABASE_URL` and `SECRET_KEY` in `backend/.env`. Use `backend/.env.example` as a template. After pulling an update that changes the database schema, run `python migrations.py` from the `backend` folder before starting the API.
 
-`backend/.env` me `DATABASE_URL` aur `SECRET_KEY` hona zaroori hai (`.env.example` dekho).
+## Website chatbot
 
-## Website information chatbot
+The chat button is available on the login, registration, and signed-in pages. The Groq API key and chatbot knowledge base stay on the backend.
 
-The floating chat button is available on login, registration, and signed-in pages. Its Groq API key and knowledge base stay in the backend.
-
-1. From the project root, install the backend dependencies (this includes the official `groq` Python package):
+1. Install the backend dependencies from the project root:
 
    ```powershell
    cd backend
    pip install -r requirements.txt
    ```
 
-2. If `backend/.env` does not exist, copy `backend/.env.example` to `backend/.env`. Otherwise, edit the existing file and add `GROQ_API_KEY=your_key_here`; preserve its current `DATABASE_URL` and `SECRET_KEY`. The default model is `openai/gpt-oss-120b`. Never put the key in a frontend environment file.
+2. Copy `backend/.env.example` to `backend/.env` if you have not created the file yet. Add `GROQ_API_KEY=your_key_here` and keep your existing `DATABASE_URL` and `SECRET_KEY`. The default model is `openai/gpt-oss-120b`. To use another model supported by your Groq account, set `GROQ_MODEL` in `backend/.env`. Do not put the API key in a frontend environment file.
 
-Groq shut down `llama-3.3-70b-versatile` for free and developer tiers on August 16, 2026, which is why the app now defaults to its listed replacement, `openai/gpt-oss-120b`. Enterprise accounts with committed spend can still use the Llama model by setting `GROQ_MODEL=llama-3.3-70b-versatile`. See [Groq's supported models](https://console.groq.com/docs/models) and [deprecation notes](https://console.groq.com/docs/deprecations).
+3. Copy `backend/knowledge_base.example.txt` to `backend/knowledge_base.txt` and add the website information you want the chatbot to use. This private file is ignored by Git. Only include information you are comfortable sending to Groq when a visitor asks a question.
 
-3. Copy `backend/knowledge_base.example.txt` to `backend/knowledge_base.txt` and replace its prompts with the website information and personal experience you want to share. This private file is ignored by Git. Only include information you are comfortable sending to Groq's API when a visitor asks a question.
+4. Start the app and select the chat button in the bottom-right corner. The frontend sends messages through Vite to the FastAPI `/chat` endpoint. Login is not required.
 
-4. Start the app as usual with `./start-dev.ps1` and use the chat button in the bottom-right corner. The frontend sends messages to `POST /api/chat` through Vite; FastAPI serves that as `POST /chat` without requiring a login.
+The chatbot is asked to use only the knowledge base and a fixed fallback when information is missing. This guides its responses but cannot guarantee that every answer will be accurate.
 
-The assistant is instructed to answer only from `backend/knowledge_base.txt` and to use a fixed fallback when the information is missing. This prompt-based restriction guides model behavior but cannot guarantee that an AI model will never produce an unsupported answer.
+## How the frontend connects
 
-## Kaise connect hota hai
+The frontend sends API requests to `/api/...`. Vite forwards them to the backend at `127.0.0.1:8000`, so local development does not require CORS configuration. To connect directly to the backend instead, set `VITE_API_URL=http://127.0.0.1:8000` in `frontend/.env`.
 
-Frontend `/api/...` par request bhejta hai, Vite dev server usko backend (`127.0.0.1:8000`) par proxy
-karta hai. Is liye CORS ka masla nahi aata aur kisi bhi host/IP se kholne par bhi kaam karta hai.
-Direct backend use karna ho to `frontend/.env` me `VITE_API_URL=http://127.0.0.1:8000` set kar do.
-
-Login session 30 din tak localStorage me rehta hai (`ACCESS_TOKEN_EXPIRE_MINUTES`), is liye project
-dobara kholne par seedha dashboard khulta hai.
+Login sessions are stored in the browser for 30 days by default. Change `ACCESS_TOKEN_EXPIRE_MINUTES` to use a different duration.

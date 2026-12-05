@@ -13,7 +13,7 @@ router = APIRouter(prefix="/insights", tags=["Insights"])
 
 def validate_month(month):
     if month is not None and not is_valid_month(month):
-        raise HTTPException(status_code=400, detail="Month YYYY-MM format me hona chahiye")
+        raise HTTPException(status_code=400, detail="Month must use the YYYY-MM format.")
 
 
 def month_sum(db: Session, user_id, month, tx_type):

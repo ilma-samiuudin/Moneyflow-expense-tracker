@@ -48,7 +48,7 @@ def create_goal(
 ):
 
     if goal_data.target_amount <= 0:
-        raise HTTPException(status_code=400, detail="Target amount 0 se zyada hona chahiye")
+        raise HTTPException(status_code=400, detail="Target amount must be greater than 0.")
     if goal_data.deadline and goal_data.deadline.date() <= date.today():
         raise HTTPException(status_code=400, detail="Goal deadline must be in the future")
     new_goal = models.Goal(
@@ -102,7 +102,7 @@ def update_goal(
     changes = updated_data.model_dump(exclude_unset=True)
 
     if "target_amount" in changes and changes["target_amount"] is not None and changes["target_amount"] <= 0:
-        raise HTTPException(status_code=400, detail="Target amount 0 se zyada hona chahiye")
+        raise HTTPException(status_code=400, detail="Target amount must be greater than 0.")
 
     if changes.get("deadline") is not None and changes["deadline"].date() <= date.today():
         raise HTTPException(status_code=400, detail="Goal deadline must be in the future")

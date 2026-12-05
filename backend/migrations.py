@@ -37,7 +37,7 @@ STATEMENTS = [
 
 
 def run_migrations():
-    """Nayi tables banata hai aur existing tables me missing column/index add karta hai."""
+    """Create missing tables and add missing columns and indexes."""
     Base.metadata.create_all(bind=engine)
 
     with engine.begin() as connection:

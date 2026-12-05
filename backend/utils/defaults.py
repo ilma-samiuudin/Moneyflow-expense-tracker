@@ -15,7 +15,7 @@ DEFAULT_CATEGORIES = [
 
 
 def seed_default_categories(db: Session, user_id: int) -> int:
-    """User ke paas koi category na ho to default set bana deta hai."""
+    """Add the default categories when the user has none."""
 
     existing = db.query(models.Category).filter(models.Category.user_id == user_id).count()
 

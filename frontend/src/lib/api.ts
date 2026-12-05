@@ -64,65 +64,16 @@ api.interceptors.response.use(
   },
 )
 
-// The API returns a few messages in Roman Urdu; the UI always shows English.
-const BACKEND_MESSAGES: Record<string, string> = {
-  "Email Pehle se Register hai!!": "This email is already registered.",
-  "User nahi mila": "Account not found.",
-  "Current password galat hai": "Current password is incorrect.",
-  "New password must be at least 8 characters": "New password must be at least 8 characters.",
-  "Token invalid hh ya expire hogya hai": "Your session expired. Sign in again.",
-  "Goal nahi mili": "Goal not found.",
-  "Target amount 0 se zyada hona chahiye": "Target amount must be greater than 0.",
-  "Saved amount negative nahi ho sakta": "Saved amount cannot be negative.",
-  "Account nahi mili": "Account not found.",
-  "Account type cash, bank, credit_card, wallet ya other hona chahiye":
-    "Account type must be cash, bank, credit card, wallet or other.",
-  "Same account me transfer nahi ho sakta": "Source and destination must be different accounts.",
-  "Amount 0 se zyada hona chahiye": "Amount must be greater than 0.",
-  "Theme light ya dark honi chahiye": "Theme must be light or dark.",
-  "Format csv ya pdf hona chahiye": "Format must be csv or pdf.",
-  "Month YYYY-MM format me hona chahiye": "Month must be in YYYY-MM format.",
-  "Is mahine ka budget set nahi hai": "No budget is set for this month.",
-  "Category nahi mili": "Category not found.",
-  "Frequency daily, weekly, monthly ya yearly honi chahiye":
-    "Frequency must be daily, weekly, monthly or yearly.",
-  "Recurring rule nahi mili": "Recurring rule not found.",
-  "Notification nahi mili": "Notification not found.",
-}
-
-const BACKEND_PATTERNS: [RegExp, (match: RegExpMatchArray) => string][] = [
-  [
-    /^Is account me (\d+) transactions hain/i,
-    (match) => `This account has ${match[1]} transactions. Remove or reassign them first.`,
-  ],
-  [
-    /^Is category me (\d+) transactions hain/i,
-    (match) => `This category has ${match[1]} transactions. Remove or reassign them first.`,
-  ],
-  [
-    /^Is category par (\d+) recurring rules hain/i,
-    (match) => `This category is used by ${match[1]} recurring rules. Remove them first.`,
-  ],
-]
-
+// Use the caller's fallback if an older server returns a message in another language.
 const ROMAN_URDU_HINTS =
   /\b(nahi|nahin|hai|hain|hoga|hogi|jayega|jayegi|chahiye|sakta|sakti|mila|mili|karein|daalein|me|par|se|ya|ka|ki|ke|ko)\b/i
 
 function toEnglishMessage(detail: string, fallback: string) {
-  const exact = BACKEND_MESSAGES[detail.trim()]
-  if (exact) return exact
-
   const insufficient = detail.match(/^Insufficient balance in (.+) \(Available: ([\d,.]+)\)$/i)
   if (insufficient) {
     return `Not enough balance in ${insufficient[1]}. Available: ${formatMoney(Number(insufficient[2].replace(/,/g, "")))}. Add funds or choose another account.`
   }
 
-  for (const [pattern, build] of BACKEND_PATTERNS) {
-    const match = detail.match(pattern)
-    if (match) return build(match)
-  }
-
-  // Safety net: never surface an untranslated Roman Urdu message in the UI.
   if (ROMAN_URDU_HINTS.test(detail)) return fallback
   return detail
 }

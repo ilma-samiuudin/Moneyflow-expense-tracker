@@ -6,7 +6,7 @@ from utils.money import money_float, sum_money
 
 
 def check_budget_alerts(db: Session, user_id, month, category_id=None):
-    """Budget 80% ya 100% cross hua to ek hi notification banata hai (duplicate nahi)."""
+    """Create a single notification when a budget reaches 80% or 100%."""
     budget = db.query(models.Budget).filter(
         models.Budget.user_id == user_id,
         models.Budget.month == month,

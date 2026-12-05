@@ -29,7 +29,7 @@ if SECRET_KEY in _PLACEHOLDER_SECRETS or len(SECRET_KEY) < 32:
 
 ALGORITHM = "HS256"
 
-# Session ko lamba rakha hai taake har baar login na karna pare (default 30 din).
+# Keep users signed in between visits (30 days by default).
 _configured_expiry = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES")
 try:
     ACCESS_TOKEN_EXPIRE_MINUTES = int(_configured_expiry or 60 * 24 * 30)

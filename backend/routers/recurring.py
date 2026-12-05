@@ -79,14 +79,14 @@ def create_recurring(
 ):
 
     if recurring_data.frequency not in FREQUENCIES:
-        raise HTTPException(status_code=400, detail="Frequency daily, weekly, monthly ya yearly honi chahiye")
+        raise HTTPException(status_code=400, detail="Frequency must be daily, weekly, monthly, or yearly.")
 
     if recurring_data.type not in ("income", "expense"):
         raise HTTPException(status_code=400, detail="Type must be income or expense")
 
     kind = recurring_data.kind or ("income" if recurring_data.type == "income" else "expense")
     if kind not in KINDS:
-        raise HTTPException(status_code=400, detail="Type income, expense, bill ya subscription hona chahiye")
+        raise HTTPException(status_code=400, detail="Type must be income, expense, bill, or subscription.")
     if kind == "income" and recurring_data.type != "income":
         kind = "expense"
 
@@ -162,7 +162,7 @@ def update_recurring(
     changes = updated_data.model_dump(exclude_unset=True)
 
     if "frequency" in changes and changes["frequency"] not in FREQUENCIES:
-        raise HTTPException(status_code=400, detail="Frequency daily, weekly, monthly ya yearly honi chahiye")
+        raise HTTPException(status_code=400, detail="Frequency must be daily, weekly, monthly, or yearly.")
 
     if "category_id" in changes:
         get_owned_category(db, changes["category_id"], current_user.id)
@@ -172,7 +172,7 @@ def update_recurring(
         validate_active_account(db, changes["account_id"], current_user.id)
 
     if "kind" in changes and changes["kind"] not in KINDS:
-        raise HTTPException(status_code=400, detail="Type income, expense, bill ya subscription hona chahiye")
+        raise HTTPException(status_code=400, detail="Type must be income, expense, bill, or subscription.")
     if changes.get("type") is not None and changes["type"] not in ("income", "expense"):
         raise HTTPException(status_code=400, detail="Type must be income or expense")
     if "kind" in changes:

@@ -62,7 +62,7 @@ def create_account(
 ):
 
     if account_data.type not in ACCOUNT_TYPES:
-        raise HTTPException(status_code=400, detail="Account type cash, bank, credit_card, wallet ya other hona chahiye")
+        raise HTTPException(status_code=400, detail="Account type must be cash, bank, credit card, wallet, or other.")
     if account_data.opening_balance < 0 and account_data.type != "credit_card":
         raise HTTPException(status_code=400, detail="Opening balance cannot be negative for this account type")
 
@@ -116,7 +116,7 @@ def update_account(
     changes = updated_data.model_dump(exclude_unset=True)
 
     if "type" in changes and changes["type"] not in ACCOUNT_TYPES:
-        raise HTTPException(status_code=400, detail="Account type cash, bank, credit_card, wallet ya other hona chahiye")
+        raise HTTPException(status_code=400, detail="Account type must be cash, bank, credit card, wallet, or other.")
 
     effective_type = changes.get("type", account.type)
     effective_opening = changes.get("opening_balance", account.opening_balance)
@@ -149,7 +149,7 @@ def delete_account(
     if used:
         raise HTTPException(
             status_code=409,
-            detail=f"Is account me {used} transactions hain, pehle unhe hatao ya account badlo"
+            detail=f"This account has {used} transactions. Remove or reassign them before deleting the account."
         )
 
     recurring_rules = db.query(models.RecurringRule).filter(
@@ -183,7 +183,7 @@ def transfer_money(
     target = get_owned_account(db, transfer_data.to_account_id, current_user.id)
 
     if transfer_data.amount <= 0:
-        raise HTTPException(status_code=400, detail="Amount 0 se zyada hona chahiye")
+        raise HTTPException(status_code=400, detail="Amount must be greater than 0.")
 
     available = build_account(db, source)["balance"]
     if source.type != "credit_card" and transfer_data.amount > available:
@@ -213,7 +213,7 @@ def transfer_money(
     db.commit()
 
     return {
-        "message": "Transfer ho gaya",
+        "message": "Transfer completed.",
         "from_account": source.name,
         "to_account": target.name,
         "amount": transfer_data.amount,

@@ -42,7 +42,7 @@ def current_month():
 
 
 def shift_month(month, delta):
-    """'2026-11' me -1 -> '2026-10'"""
+    """For example, shift '2026-11' by -1 month to get '2026-10'."""
     year = int(month[0:4])
     mon = int(month[5:7])
 

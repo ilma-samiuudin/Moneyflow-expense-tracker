@@ -1,8 +1,8 @@
-# Expense Tracker - ek command me dono server
+# Start the backend and frontend servers.
 
 $root = $PSScriptRoot
 
-Write-Host "Backend start ho raha hai (port 8000)..." -ForegroundColor Cyan
+Write-Host "Starting the backend on port 8000..." -ForegroundColor Cyan
 Start-Process powershell -ArgumentList @(
     "-NoExit",
     "-Command",
@@ -11,7 +11,7 @@ Start-Process powershell -ArgumentList @(
 
 Start-Sleep -Seconds 4
 
-Write-Host "Frontend start ho raha hai (port 5173)..." -ForegroundColor Cyan
+Write-Host "Starting the frontend on port 5173..." -ForegroundColor Cyan
 Start-Process powershell -ArgumentList @(
     "-NoExit",
     "-Command",
@@ -20,5 +20,5 @@ Start-Process powershell -ArgumentList @(
 
 Start-Sleep -Seconds 8
 
-Write-Host "Browser khul raha hai: http://localhost:5173" -ForegroundColor Green
+Write-Host "Opening the app: http://localhost:5173" -ForegroundColor Green
 Start-Process "http://localhost:5173"
