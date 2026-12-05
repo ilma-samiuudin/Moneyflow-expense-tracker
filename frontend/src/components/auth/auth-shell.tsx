@@ -1,8 +1,13 @@
 import type { ReactNode } from "react"
 import { BrandLockup } from "@/components/brand-lockup"
 import { useInspectDepth } from "@/hooks/use-inspect-depth"
+import { ChartNoAxesCombined, PiggyBank, WalletCards } from "lucide-react"
 
-const POINTS = ["Email and password sign-in", "Income and expense records", "Period totals"]
+const POINTS = [
+  { label: "Track your income and expenses", icon: WalletCards },
+  { label: "Manage your budgets and saving goals", icon: PiggyBank },
+  { label: "Get insights into spending habits", icon: ChartNoAxesCombined },
+]
 
 /**
  * Shared frame for /login and /register: a brand panel on desktop, a compact
@@ -18,30 +23,40 @@ export function AuthShell({
   children: ReactNode
 }) {
   const cardRef = useInspectDepth<HTMLDivElement>(0.3)
+  const brandRef = useInspectDepth<HTMLElement>(0.22)
 
   return (
     <div className="auth-shell">
-      <aside className="auth-brand-panel" aria-label="MoneyFlow">
+      <aside ref={brandRef} className="auth-brand-panel inspect-depth" aria-label="MoneyFlow">
+        <span className="auth-brand-orb auth-brand-orb-one" aria-hidden="true" />
+        <span className="auth-brand-orb auth-brand-orb-two" aria-hidden="true" />
         <BrandLockup size="lg" subtitle="Personal Finance" />
 
-        <div>
-          <p className="max-w-[17ch] font-heading text-[26px] leading-[1.2] font-semibold tracking-tight">
-            Track income, expenses, and balance.
+        <div className="auth-brand-copy">
+          <p className="auth-brand-eyebrow">YOUR FINANCIAL CLARITY</p>
+          <p className="max-w-[14ch] font-heading text-[30px] leading-[1.14] font-semibold tracking-[-0.035em]">
+            Take control of your money.
           </p>
-          <ul className="mt-6 flex flex-col gap-2">
-            {POINTS.map((point) => (
-              <li key={point} className="auth-point">
-                {point}
+          <ul className="mt-7 flex flex-col gap-3">
+            {POINTS.map(({ label, icon: Icon }) => (
+              <li key={label} className="auth-point">
+                <span className="auth-point-icon" aria-hidden="true">
+                  <Icon className="size-[15px]" strokeWidth={1.9} />
+                </span>
+                <span>{label}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="text-[12.5px] text-muted-foreground">MoneyFlow</p>
+        <p className="auth-brand-footer">
+          <span className="auth-brand-footer-dot" aria-hidden="true" />
+          Built for everyday decisions
+        </p>
       </aside>
 
       <div className="auth-brand-strip">
-        <BrandLockup size="sm" />
+        <BrandLockup size="sm" subtitle="Personal finance, simplified." />
       </div>
 
       <main className="auth-region">

@@ -23,6 +23,8 @@ def create_transaction(
         raise HTTPException(status_code=400, detail="Amount must be greater than 0")
     if transaction_data.type not in ("income", "expense"):
         raise HTTPException(status_code=400, detail="Transaction type must be income or expense")
+    if transaction_data.account_id is None:
+        raise HTTPException(status_code=400, detail="Choose an account for this transaction")
     if transaction_data.category_id is not None:
         category = db.query(models.Category).filter(
             models.Category.id == transaction_data.category_id,
@@ -198,6 +200,8 @@ def update_transaction(
     existing_transaction = transaction_query.first()
     if not existing_transaction:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    if existing_transaction.goal_id is not None:
+        raise HTTPException(status_code=409, detail="Goal contributions cannot be edited.")
 
     changes = updated_data.model_dump(exclude_unset=True)
     amount = changes.get("amount", existing_transaction.amount)
@@ -226,6 +230,8 @@ def update_transaction(
         account = get_owned_account(db, existing_transaction.account_id, current_user.id, lock=True)
     else:
         account = None
+    if account is None:
+        raise HTTPException(status_code=400, detail="Choose an account for this transaction")
     if tx_type == "expense" and account and account.type != "credit_card":
         available = build_account(db, account)["balance"]
         if existing_transaction.account_id == account.id and existing_transaction.type == "expense":
@@ -258,8 +264,11 @@ def delete_transaction(
         models.Transaction.user_id == current_user.id
     )
 
-    if not transaction_query.first():
+    transaction = transaction_query.first()
+    if not transaction:
         raise HTTPException(status_code=404, detail="Transaction not found")
+    if transaction.goal_id is not None:
+        raise HTTPException(status_code=409, detail="Goal contributions cannot be deleted.")
 
     transaction_query.delete(synchronize_session=False)
     db.commit()

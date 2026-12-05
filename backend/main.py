@@ -1,20 +1,24 @@
 import asyncio
+import logging
 import os
 import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base, SessionLocal
+
+# Import models so SQLAlchemy registers every table before init_database runs.
 import models
 from routers import auth, accounts, categories, transactions, budgets, goals, recurring, notifications, reports, insights, dashboard, settings, chat
 from utils.recurring import generate_due_transactions
 from utils.bill_reminders import create_bill_reminders
 
 RECURRING_CHECK_SECONDS = 6 * 60 * 60
+logger = logging.getLogger(__name__)
 
 
 def init_database(attempts: int = 5, delay: float = 3.0):
-    """Neon connection kabhi kabhi handshake par drop hota hai — retry karta hai."""
+    """Retry the database connection until the API can start."""
 
     for attempt in range(1, attempts + 1):
         try:
@@ -35,19 +39,20 @@ def run_recurring_job():
     db = SessionLocal()
     try:
         create_bill_reminders(db)
-        generate_due_transactions(db)
+        generate_due_transactions(db, include_unpaid_bills=True)
     finally:
         db.close()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # This task handles recurring transactions and bill reminders in the background.
     async def recurring_loop():
         while True:
             try:
                 await asyncio.to_thread(run_recurring_job)
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.exception("Recurring background job failed: %s", exc)
             await asyncio.sleep(RECURRING_CHECK_SECONDS)
 
     task = asyncio.create_task(recurring_loop())

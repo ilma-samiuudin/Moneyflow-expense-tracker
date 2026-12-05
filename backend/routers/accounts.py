@@ -152,6 +152,15 @@ def delete_account(
             detail=f"Is account me {used} transactions hain, pehle unhe hatao ya account badlo"
         )
 
+    recurring_rules = db.query(models.RecurringRule).filter(
+        models.RecurringRule.account_id == account.id
+    ).count()
+    if recurring_rules:
+        raise HTTPException(
+            status_code=409,
+            detail=f"This account is assigned to {recurring_rules} recurring rules. Edit or delete those rules first.",
+        )
+
     db.delete(account)
     db.commit()
 

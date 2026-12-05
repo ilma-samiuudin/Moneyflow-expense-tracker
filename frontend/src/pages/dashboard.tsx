@@ -97,8 +97,8 @@ export function DashboardPage() {
   const upcomingPayments = (recurring.data ?? [])
     .filter((rule) => rule.is_active && rule.type === "expense")
     .filter((rule) => rule.payment_status !== "paid")
-    .filter((rule) => daysUntilDue(rule.next_run_date) >= 0 && daysUntilDue(rule.next_run_date) <= 30)
-    .sort((a, b) => daysUntilDue(a.next_run_date) - daysUntilDue(b.next_run_date))
+    .filter((rule) => daysUntilDue(rule.next_run_date) >= 0)
+    .sort((a, b) => new Date(a.next_run_date).getTime() - new Date(b.next_run_date).getTime())
     .slice(0, 1)
   const nextPayment = upcomingPayments[0]
   const nextPaymentDaysLeft = nextPayment ? daysUntilDue(nextPayment.next_run_date) : 0

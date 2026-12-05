@@ -24,6 +24,12 @@ export const useAuthStore = create<AuthState>()(
       name: "expense-tracker-auth",
       storage: safePersistStorage(),
       partialize: (state) => ({ token: state.token, user: state.user }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return
+        if (typeof state.token !== "string" || state.token.length === 0) {
+          state.clear()
+        }
+      },
     },
   ),
 )

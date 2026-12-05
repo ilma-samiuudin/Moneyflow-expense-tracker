@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { LoaderCircle } from "lucide-react"
+import { ArrowRight, LoaderCircle } from "lucide-react"
 import { AuthShell } from "@/components/auth/auth-shell"
 import { PasswordField } from "@/components/auth/password-field"
 import { Button } from "@/components/ui/button"
@@ -79,20 +79,22 @@ export function LoginPage() {
           </p>
         ) : null}
 
-        <Button type="submit" className="h-11 w-full" disabled={pending}>
+        <Button type="submit" className="auth-primary-button h-11 w-full" disabled={pending}>
           {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
-          {pending ? "Signing in…" : "Sign in"}
+          <span>{pending ? "Signing in…" : "Sign in"}</span>
+          {!pending ? <ArrowRight className="auth-button-arrow size-4" aria-hidden="true" /> : null}
         </Button>
 
-        <p className="flex flex-wrap items-center justify-center gap-x-1 text-[13px] text-muted-foreground">
-          <span>New here?</span>
+        <div className="auth-switch">
+          <span className="auth-switch-copy">New to MoneyFlow?</span>
           <Link
             to="/register"
-            className="inline-flex min-h-11 items-center px-1 font-medium text-foreground underline-offset-4 hover:underline"
+            className="auth-switch-link"
           >
-            Create account
+            <span>Create account</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
-        </p>
+        </div>
       </form>
     </AuthShell>
   )

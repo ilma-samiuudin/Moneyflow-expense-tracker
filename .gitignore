@@ -10,7 +10,16 @@ backend/knowledge_base.txt
 
 # Environment
 .env
-.env.local
+.env.*
+!.env.example
+
+# Credentials and private keys
+secrets/
+credentials*.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Node / Vite
 node_modules/

@@ -23,12 +23,7 @@ export interface Transaction {
   user_id: number
   category_id: number | null
   account_id: number | null
-}
-
-export interface ActiveMonth {
-  month: string
-  selected_month: string
-  selected_has_data: boolean
+  goal_id: number | null
 }
 
 export interface TrendPoint {
@@ -78,6 +73,13 @@ export interface Goal {
   progress_percent: number
 }
 
+export interface GoalContribution {
+  id: number
+  amount: number
+  date: string
+  account_name: string
+}
+
 export type AccountType = "cash" | "bank" | "credit_card" | "wallet" | "other"
 
 export interface Account {
@@ -106,15 +108,18 @@ export interface TransferInput {
 export interface GoalInput {
   name: string
   target_amount: number
-  saved_amount?: number
   deadline?: string | null
 }
 
 export interface GoalPatch {
   name?: string
   target_amount?: number
-  saved_amount?: number
   deadline?: string | null
+}
+
+export interface GoalContributionInput {
+  amount: number
+  account_id: number
 }
 
 export interface AppNotification {
@@ -143,6 +148,7 @@ export interface RecurringRule {
   next_run_date: string
   is_active: boolean
   category_id: number
+  account_id: number | null
   user_id: number
 }
 
@@ -152,6 +158,7 @@ export interface RecurringInput {
   kind: RecurringKind
   description?: string
   category_id: number
+  account_id: number
   frequency: RecurringFrequency
   start_date?: string
 }
@@ -162,6 +169,7 @@ export interface RecurringPatch {
   kind?: RecurringKind
   description?: string
   category_id?: number
+  account_id?: number | null
   frequency?: RecurringFrequency
   next_run_date?: string
   is_active?: boolean
@@ -207,7 +215,7 @@ export interface TransactionInput {
   description?: string
   date?: string
   category_id?: number | null
-  account_id?: number | null
+  account_id: number
 }
 
 export interface TransactionFilters {

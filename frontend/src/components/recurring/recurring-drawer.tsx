@@ -21,8 +21,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { apiErrorMessage } from "@/lib/api"
-import { currencySymbol, todayISO } from "@/lib/format"
-import { useCategories, useCreateRecurring, useUpdateRecurring } from "@/lib/queries"
+import { currencySymbol, formatMoney, todayISO } from "@/lib/format"
+import { useAccounts, useCategories, useCreateRecurring, useUpdateRecurring } from "@/lib/queries"
 import type { RecurringFrequency, RecurringKind, RecurringRule } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -48,6 +48,7 @@ const schema = z.object({
     .min(1, "Enter an amount")
     .refine((value) => Number(value.replace(/,/g, "")) > 0, "Amount must be greater than 0"),
   category_id: z.string().min(1, "Choose a category"),
+  account_id: z.string().min(1, "Choose an account"),
   frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
   start_date: z.string().min(1, "Choose a date"),
 })
@@ -63,6 +64,7 @@ export function RecurringDrawer({
   onOpenChange: (open: boolean) => void
   rule: RecurringRule | null
 }) {
+  const accounts = useAccounts()
   const categories = useCategories()
   const createRecurring = useCreateRecurring()
   const updateRecurring = useUpdateRecurring()
@@ -76,6 +78,7 @@ export function RecurringDrawer({
       description: rule?.description ?? "",
       amount: rule ? String(Number(rule.amount)) : "",
       category_id: rule ? String(rule.category_id) : "",
+      account_id: rule?.account_id ? String(rule.account_id) : "",
       frequency: rule?.frequency ?? "monthly",
       start_date: rule?.next_run_date ? rule.next_run_date.slice(0, 10) : todayISO(),
     },
@@ -85,8 +88,13 @@ export function RecurringDrawer({
   const selectedKind = form.watch("kind")
   const selectedType = selectedKind === "income" ? "income" : "expense"
   const selectedCategory = form.watch("category_id")
+  const selectedAccountId = form.watch("account_id")
   const selectedFrequency = form.watch("frequency")
 
+  const availableAccounts = useMemo(
+    () => (accounts.data ?? []).filter((account) => account.is_active),
+    [accounts.data],
+  )
   const visibleCategories = useMemo(
     () => (categories.data ?? []).filter((category) => category.type === selectedType),
     [categories.data, selectedType],
@@ -95,6 +103,9 @@ export function RecurringDrawer({
   const categoryLabel = visibleCategories.find(
     (category) => String(category.id) === selectedCategory,
   )?.name
+  const selectedAccount = availableAccounts.find(
+    (account) => String(account.id) === selectedAccountId,
+  )
 
   const submit = form.handleSubmit((values) => {
     const payload = {
@@ -103,6 +114,7 @@ export function RecurringDrawer({
       description: values.description.trim(),
       amount: Number(values.amount.replace(/,/g, "")),
       category_id: Number(values.category_id),
+      account_id: Number(values.account_id),
       frequency: values.frequency,
       start_date: `${values.start_date}T10:00:00`,
     }
@@ -143,7 +155,8 @@ export function RecurringDrawer({
           <SheetDescription className="text-[12px]">
             Bills and subscriptions get a reminder 3 days before they are due. Mark them paid here
             to log the payment and stop an automatic duplicate. Income and expense rules log
-            automatically when due.
+            automatically when due. If an expense has insufficient funds, that occurrence is
+            skipped and a notification lets you retry or mark it paid later.
           </SheetDescription>
         </SheetHeader>
 
@@ -210,8 +223,8 @@ export function RecurringDrawer({
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
               <Label className="text-[11px] text-muted-foreground">Category</Label>
               <Controller
                 control={form.control}
@@ -248,6 +261,74 @@ export function RecurringDrawer({
               {errors.category_id && (
                 <p className="mt-1 text-[11px] text-destructive">{errors.category_id.message}</p>
               )}
+            </div>
+
+            <div className="min-w-0">
+              <Label className="text-[11px] text-muted-foreground">
+                {selectedKind === "income" ? "Received in" : "Paid from"}
+              </Label>
+              <Controller
+                control={form.control}
+                name="account_id"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="mt-1.5 h-10 w-full min-w-0">
+                      {selectedAccount ? (
+                        <span className="min-w-0 flex-1 truncate text-left">
+                          {selectedAccount.name}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">
+                          {accounts.isLoading
+                            ? "Loading accounts..."
+                            : accounts.isError
+                              ? "Could not load accounts"
+                              : "Select an account"}
+                        </span>
+                      )}
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableAccounts.length === 0 ? (
+                        <SelectItem value="none" disabled>
+                          No active accounts
+                        </SelectItem>
+                      ) : (
+                        availableAccounts.map((account) => (
+                          <SelectItem key={account.id} value={String(account.id)}>
+                            <span className="flex w-full min-w-0 items-center justify-between gap-2">
+                              <span className="min-w-0 flex-1 truncate">{account.name}</span>
+                              <span className="tabular shrink-0 text-[11px] text-muted-foreground">
+                                {formatMoney(account.balance)}
+                              </span>
+                            </span>
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.account_id && (
+                <p className="mt-1 text-[11px] text-destructive">{errors.account_id.message}</p>
+              )}
+              {accounts.isError ? (
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-[10px] text-destructive">Could not load accounts.</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-[10px]"
+                    type="button"
+                    onClick={() => void accounts.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : availableAccounts.length === 0 && !accounts.isLoading ? (
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  Add an active account before creating this rule.
+                </p>
+              ) : null}
             </div>
 
             <div>
@@ -289,7 +370,11 @@ export function RecurringDrawer({
           </div>
 
           <div className="flex items-center gap-2 pt-1">
-            <Button type="submit" className="flex-1" disabled={pending}>
+            <Button
+              type="submit"
+              className="flex-1"
+              disabled={pending || accounts.isLoading || accounts.isError || availableAccounts.length === 0}
+            >
               {pending && <Loader2 className="size-4 animate-spin" />}
               {isEditing ? "Save changes" : "Add rule"}
             </Button>

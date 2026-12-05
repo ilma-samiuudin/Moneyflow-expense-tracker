@@ -16,7 +16,7 @@ export function PeriodSelector({ className }: { className?: string }) {
     ...Array.from({ length: startOffset }, () => null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ]
-  const today = new Date()
+  const [today] = useState(() => new Date())
   const isCurrentMonth = today.getFullYear() === year && today.getMonth() + 1 === monthNumber
   const [selectedDay, setSelectedDay] = useState<number | null>(null)
 

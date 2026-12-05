@@ -6,6 +6,8 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL") or ""
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is not set in the environment")
 
 engine = create_engine(
     DATABASE_URL,
@@ -18,5 +20,7 @@ engine = create_engine(
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+
 class Base(DeclarativeBase):
+    """Shared base class for every database model."""
     pass

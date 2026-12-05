@@ -2,7 +2,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 import models
 from utils.dates import month_bounds
-from datetime import datetime, timezone
 from utils.money import money_float, sum_money
 
 

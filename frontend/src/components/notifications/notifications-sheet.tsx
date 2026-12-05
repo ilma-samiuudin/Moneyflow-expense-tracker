@@ -1,5 +1,6 @@
 import { useEffect } from "react"
-import { BellOff, Check, CheckCheck, Loader2, Trash2 } from "lucide-react"
+import { BellOff, Check, CheckCheck, CircleCheck, Loader2, RotateCw, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -12,10 +13,13 @@ import {
   useDeleteNotification,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
+  useMarkRecurringPaid,
   useNotifications,
+  useRetryRecurring,
 } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { formatMoney } from "@/lib/format"
+import { apiErrorMessage } from "@/lib/api"
 
 function timeAgo(value: string) {
   const diff = Date.now() - new Date(value).getTime()
@@ -50,10 +54,13 @@ export function NotificationsSheet({
   const markRead = useMarkNotificationRead()
   const markAllRead = useMarkAllNotificationsRead()
   const removeNotification = useDeleteNotification()
+  const markRecurringPaid = useMarkRecurringPaid()
+  const retryRecurring = useRetryRecurring()
+  const refetchNotifications = notifications.refetch
 
   useEffect(() => {
-    if (open) void notifications.refetch()
-  }, [open])
+    if (open) void refetchNotifications()
+  }, [open, refetchNotifications])
 
   const list = notifications.data ?? []
   const unread = list.filter((item) => !item.is_read).length
@@ -92,12 +99,18 @@ export function NotificationsSheet({
             <div className="flex flex-col items-center gap-1.5 px-6 py-16 text-center">
               <BellOff className="size-5 text-muted-foreground" strokeWidth={1.6} />
               <p className="text-[12.5px] text-muted-foreground">
-                No notifications. Bill reminders appear 3 days before a due date, and budget alerts appear when a limit is close.
+                No notifications. Bill reminders appear 3 days before a due date, and recurring
+                payments skipped for insufficient funds include Retry and Mark paid actions.
               </p>
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
-              {list.map((item) => (
+              {list.map((item) => {
+                const failedOccurrence = item.code?.match(
+                  /^insufficient_balance:(\d+):(\d{4}-\d{2}-\d{2})$/,
+                )
+
+                return (
                 <li
                   key={item.id}
                   className={cn(
@@ -119,10 +132,52 @@ export function NotificationsSheet({
                       {formatNotificationMessage(item.message)}
                     </p>
                     <p className="mt-1 text-[10.5px] text-muted-foreground">{timeAgo(item.created_at)}</p>
+                    {failedOccurrence && !item.is_read && (
+                      <div className="mt-2 flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 gap-1 px-2 text-[10.5px]"
+                          disabled={retryRecurring.isPending || markRecurringPaid.isPending}
+                          onClick={() => retryRecurring.mutate(
+                            {
+                              id: Number(failedOccurrence[1]),
+                              occurrenceDate: failedOccurrence[2],
+                            },
+                            {
+                              onSuccess: () => toast.success("Recurring payment retried"),
+                              onError: (error) => toast.error(apiErrorMessage(error, "Retry failed")),
+                            },
+                          )}
+                        >
+                          <RotateCw className="size-3" />
+                          Retry
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 gap-1 px-2 text-[10.5px]"
+                          disabled={retryRecurring.isPending || markRecurringPaid.isPending}
+                          onClick={() => markRecurringPaid.mutate(
+                            {
+                              id: Number(failedOccurrence[1]),
+                              occurrenceDate: failedOccurrence[2],
+                            },
+                            {
+                              onSuccess: () => toast.success("Recurring payment marked paid"),
+                              onError: (error) => toast.error(apiErrorMessage(error, "Could not mark as paid")),
+                            },
+                          )}
+                        >
+                          <CircleCheck className="size-3" />
+                          Mark paid
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 items-start gap-0.5">
-                    {!item.is_read && (
+                    {!item.is_read && !failedOccurrence && (
                       <Button
                         variant="ghost"
                         size="icon"
@@ -144,7 +199,8 @@ export function NotificationsSheet({
                     </Button>
                   </div>
                 </li>
-              ))}
+                )
+              })}
             </ul>
           )}
         </div>

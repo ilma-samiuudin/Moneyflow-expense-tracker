@@ -1,6 +1,7 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
 from datetime import timezone
 from utils.dates import month_bounds
 from utils.money import money_float, sum_money
@@ -93,7 +94,11 @@ def mark_all_read(
 
     notifications = db.query(models.Notification).filter(
         models.Notification.user_id == current_user.id,
-        models.Notification.is_read.is_(False)
+        models.Notification.is_read.is_(False),
+        or_(
+            models.Notification.code.is_(None),
+            ~models.Notification.code.like("insufficient_balance:%"),
+        ),
     ).all()
 
     for notification in notifications:
@@ -118,6 +123,8 @@ def mark_read(
 
     if not notification:
         raise HTTPException(status_code=404, detail="Notification not found.")
+    if notification.code and notification.code.startswith("insufficient_balance:"):
+        raise HTTPException(status_code=409, detail="Retry or mark this recurring payment as paid first.")
 
     setattr(notification, "is_read", True)
     db.commit()

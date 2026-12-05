@@ -78,7 +78,7 @@ def build_pdf(transactions, categories, total_income, total_expense, balance, pe
     pdf.cell(0, 10, "MoneyFlow - Personal Finance Report", new_x="LMARGIN", new_y="NEXT")
 
     pdf.set_font("Helvetica", "", 10)
-    pdf.cell(0, 6, f"Period: {period}", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, f"Date range: {period}", new_x="LMARGIN", new_y="NEXT")
     pdf.cell(0, 6, f"Income: Rs {total_income:,.2f}   Expense: Rs {total_expense:,.2f}   Balance: Rs {balance:,.2f}", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
@@ -96,10 +96,23 @@ def build_pdf(transactions, categories, total_income, total_expense, balance, pe
         pdf.cell(0, 8, "No transactions in this period.", new_x="LMARGIN", new_y="NEXT")
 
     for tx in transactions:
+        tx_type = str(tx.type)
+        if tx_type == "transfer_in":
+            type_label = "Transfer In"
+        elif tx_type == "transfer_out":
+            type_label = "Transfer Out"
+        else:
+            type_label = tx_type.title()
+
+        category = (
+            "Transfer"
+            if tx_type in {"transfer_in", "transfer_out"}
+            else categories.get(tx.category_id, "Uncategorized")
+        )
         values = [
             tx.date.strftime("%Y-%m-%d"),
-            str(tx.type),
-            str(categories.get(tx.category_id, "")),
+            type_label,
+            category,
             f"Rs {float(str(tx.amount)):,.2f}",
             str(tx.description or "")
         ]
@@ -168,7 +181,7 @@ def export_report(
         ).all()
     }
 
-    period = f"{start_date or 'start'} se {end_date or 'aaj'} tak"
+    period = f"From {start_date or 'the beginning'} to {end_date or 'today'}"
     filename = f"transactions_{start_date or 'all'}_{end_date or 'all'}"
 
     if export_format == "csv":

@@ -10,21 +10,9 @@ function useCountUp(value: number) {
   const [display, setDisplay] = useState(value)
   const reduce = useReducedMotion()
   const previous = useRef(value)
-  const mounted = useRef(false)
 
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true
-      setDisplay(value)
-      previous.current = value
-      return
-    }
-
-    if (reduce) {
-      setDisplay(value)
-      previous.current = value
-      return
-    }
+    if (reduce) return
 
     const controls = animate(previous.current, value, {
       duration: 0.5,
@@ -38,7 +26,7 @@ function useCountUp(value: number) {
     return () => controls.stop()
   }, [value, reduce])
 
-  return display
+  return reduce ? value : display
 }
 
 function Counter({ value }: { value: number }) {
@@ -70,7 +58,7 @@ function MoneySection({
       className={cn(
         "money-summary-section",
         `money-col-${column}`,
-        tone === "balance" && "money-summary-hero",
+        tone === "balance" ? "money-summary-hero" : "money-summary-flow",
       )}
     >
       <p className="money-label">{label}</p>

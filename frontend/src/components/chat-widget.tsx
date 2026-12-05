@@ -42,7 +42,6 @@ export function ChatWidget({ open: isOpen, onOpenChange }: ChatWidgetProps) {
   const [conversationId, setConversationId] = useState<number | null>(null)
   const [showHistory, setShowHistory] = useState(false)
   const [isSending, setIsSending] = useState(false)
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false)
   const [isLoadingConversation, setIsLoadingConversation] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<ChatConversation | "all" | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -63,13 +62,11 @@ export function ChatWidget({ open: isOpen, onOpenChange }: ChatWidgetProps) {
   useEffect(() => {
     if (!isOpen) return
     let cancelled = false
-    setIsLoadingHistory(true)
     chatApi.conversations()
       .then((items) => { if (!cancelled) setConversations(items) })
       .catch((requestError) => {
         if (!cancelled) setError(apiErrorMessage(requestError, "Could not load chat history."))
       })
-      .finally(() => { if (!cancelled) setIsLoadingHistory(false) })
     return () => { cancelled = true }
   }, [isOpen, userId])
 
@@ -198,7 +195,10 @@ export function ChatWidget({ open: isOpen, onOpenChange }: ChatWidgetProps) {
               <div className="mt-4 mb-1 flex items-center justify-center gap-2">
                 <button
                   type="button"
-                  onClick={() => { setShowHistory((current) => !current); setError("") }}
+                  onClick={() => {
+                    setShowHistory((current) => !current)
+                    setError("")
+                  }}
                   className={cn("flex h-8 items-center gap-1.5 rounded-xl border border-white/15 px-3 text-[11.5px] font-medium transition-colors hover:bg-white/15", showHistory && "bg-white/15")}
                   aria-label={showHistory ? "Close chat history" : "Open chat history"}
                   aria-pressed={showHistory}
@@ -239,11 +239,7 @@ export function ChatWidget({ open: isOpen, onOpenChange }: ChatWidgetProps) {
                   </Button>
                 )}
               </div>
-              {isLoadingHistory ? (
-                <div className="flex flex-1 items-center justify-center gap-2 text-sm text-muted-foreground">
-                  <LoaderCircle className="size-4 animate-spin text-primary" /> Loading your history…
-                </div>
-              ) : conversations.length ? (
+              {conversations.length ? (
                 <div className="flex flex-col gap-2">
                   {conversations.map((conversation) => (
                     <div key={conversation.id} className="group relative">

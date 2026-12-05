@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
 from datetime import datetime
+import math
 from typing import List, Optional
 
 class UserCreate(BaseModel):
@@ -45,6 +46,24 @@ class UserUpdate(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str
     new_password: str
+
+    @field_validator("current_password")
+    @classmethod
+    def validate_current_password(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Current password is required")
+        return value
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, value: str) -> str:
+        if len(value) < 8:
+            raise ValueError("New password must be at least 8 characters")
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("New password must be 72 bytes or fewer")
+        if value.strip() != value:
+            raise ValueError("New password cannot start or end with a space")
+        return value
 
 class Token(BaseModel):
     access_token: str
@@ -105,7 +124,7 @@ class TransactionCreate(BaseModel):
     description: Optional[str] = None
     date: Optional[datetime] = None
     category_id: Optional[int] = None
-    account_id: Optional[int] = None
+    account_id: int
 
     @field_validator("amount", mode="before")
     @classmethod
@@ -134,6 +153,7 @@ class TransactionResponse(BaseModel):
     user_id: int
     category_id: Optional[int] = None
     account_id: Optional[int] = None
+    goal_id: Optional[int] = None
 
     model_config = ConfigDict(from_attributes = True)
 
@@ -166,14 +186,14 @@ class BudgetStatusResponse(BaseModel):
 class GoalCreate(BaseModel):
     name: str
     target_amount: float
-    saved_amount: float = 0.0
     deadline: Optional[datetime] = None
+    model_config = ConfigDict(extra="forbid")
 
 class GoalUpdate(BaseModel):
     name: Optional[str] = None
     target_amount: Optional[float] = None
-    saved_amount: Optional[float] = None
     deadline: Optional[datetime] = None
+    model_config = ConfigDict(extra="forbid")
 
 class GoalResponse(BaseModel):
     id: int
@@ -184,12 +204,37 @@ class GoalResponse(BaseModel):
     progress_percent: float
 
 
+class GoalContributionCreate(BaseModel):
+    amount: float
+    account_id: int
+
+    @field_validator("amount", mode="before")
+    @classmethod
+    def parse_amount(cls, value):
+        return float(str(value).replace(",", ""))
+
+    @field_validator("amount")
+    @classmethod
+    def validate_amount(cls, value: float) -> float:
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError("Amount must be greater than 0")
+        return value
+
+
+class GoalContributionResponse(BaseModel):
+    id: int
+    amount: float
+    date: datetime
+    account_name: str
+
+
 class RecurringCreate(BaseModel):
     amount: float
     type: str
     kind: Optional[str] = None
     description: Optional[str] = None
     category_id: int
+    account_id: int
     frequency: str = "monthly"
     start_date: Optional[datetime] = None
 
@@ -199,6 +244,7 @@ class RecurringUpdate(BaseModel):
     kind: Optional[str] = None
     description: Optional[str] = None
     category_id: Optional[int] = None
+    account_id: Optional[int] = None
     frequency: Optional[str] = None
     next_run_date: Optional[datetime] = None
     is_active: Optional[bool] = None
@@ -214,6 +260,7 @@ class RecurringResponse(BaseModel):
     next_run_date: datetime
     is_active: bool
     category_id: int
+    account_id: Optional[int] = None
     user_id: int
 
     model_config = ConfigDict(from_attributes = True)

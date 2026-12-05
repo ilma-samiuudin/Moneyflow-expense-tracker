@@ -24,12 +24,6 @@ const schema = z.object({
     .string()
     .min(1, "Enter a target amount")
     .refine((value) => Number(value.replace(/,/g, "")) > 0, "Target must be greater than 0"),
-  saved_amount: z
-    .string()
-    .refine(
-      (value) => value.trim() === "" || (!Number.isNaN(Number(value.replace(/,/g, ""))) && Number(value.replace(/,/g, "")) >= 0),
-      "Enter 0 or more",
-    ),
   deadline: z.string().optional(),
 })
 
@@ -58,13 +52,12 @@ export function GoalDrawer({
     defaultValues: {
       name: goal?.name ?? "",
       target_amount: goal ? String(Number(goal.target_amount)) : "",
-      saved_amount: goal ? String(Number(goal.saved_amount)) : "",
       deadline: goal?.deadline ? goal.deadline.slice(0, 10) : "",
     },
   })
 
   const errors = form.formState.errors
-  const saved = Number(form.watch("saved_amount") || 0)
+  const saved = Number(goal?.saved_amount ?? 0)
   const target = Number(form.watch("target_amount") || 0)
   const percent = target > 0 ? Math.min((saved / target) * 100, 999) : 0
 
@@ -75,15 +68,14 @@ export function GoalDrawer({
       form.setError("deadline", { message: "Choose a future date" })
       return
     }
-    const savedAmount = values.saved_amount.trim() === "" ? 0 : Number(values.saved_amount.replace(/,/g, ""))
-    if (savedAmount > Number(values.target_amount.replace(/,/g, ""))) {
-      form.setError("saved_amount", { message: "Saved amount cannot exceed target amount" })
+    const targetAmount = Number(values.target_amount.replace(/,/g, ""))
+    if (targetAmount < saved) {
+      form.setError("target_amount", { message: "Target cannot be less than the amount already saved" })
       return
     }
     const payload = {
       name: values.name.trim(),
-      target_amount: Number(values.target_amount.replace(/,/g, "")),
-      saved_amount: savedAmount,
+      target_amount: targetAmount,
       ...(deadlineChanged || !goal ? { deadline: values.deadline ? `${values.deadline}T10:00:00` : null } : {}),
     }
 
@@ -116,7 +108,7 @@ export function GoalDrawer({
         <SheetHeader className="p-0">
           <SheetTitle className="text-[15px]">{isEditing ? "Edit goal" : "New goal"}</SheetTitle>
           <SheetDescription className="text-[12px]">
-            You can add to the saved amount later from the goal card.
+            Add money from the goal card to choose an account and record the contribution.
           </SheetDescription>
         </SheetHeader>
 
@@ -135,50 +127,26 @@ export function GoalDrawer({
             {errors.name && <p className="mt-1 text-[11px] text-destructive">{errors.name.message}</p>}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="goal-target" className="text-[11px] text-muted-foreground">
-                Target
-              </Label>
-              <div className="relative mt-1.5">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">
-                  {currencySymbol()}
-                </span>
-                <Input
-                  id="goal-target"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0"
-                  className="h-10 pl-7 tabular"
-                  {...form.register("target_amount")}
-                />
-              </div>
-              {errors.target_amount && (
-                <p className="mt-1 text-[11px] text-destructive">{errors.target_amount.message}</p>
-              )}
+          <div>
+            <Label htmlFor="goal-target" className="text-[11px] text-muted-foreground">
+              Target
+            </Label>
+            <div className="relative mt-1.5">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">
+                {currencySymbol()}
+              </span>
+              <Input
+                id="goal-target"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                className="h-10 pl-7 tabular"
+                {...form.register("target_amount")}
+              />
             </div>
-
-            <div>
-              <Label htmlFor="goal-saved" className="text-[11px] text-muted-foreground">
-                Saved so far
-              </Label>
-              <div className="relative mt-1.5">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground">
-                  {currencySymbol()}
-                </span>
-                <Input
-                  id="goal-saved"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0"
-                  className="h-10 pl-7 tabular"
-                  {...form.register("saved_amount")}
-                />
-              </div>
-              {errors.saved_amount && (
-                <p className="mt-1 text-[11px] text-destructive">{errors.saved_amount.message}</p>
-              )}
-            </div>
+            {errors.target_amount && (
+              <p className="mt-1 text-[11px] text-destructive">{errors.target_amount.message}</p>
+            )}
           </div>
 
           <div>

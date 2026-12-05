@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from "react"
-import { Check, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react"
+import { Check, Clock3, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { GoalDrawer } from "@/components/goals/goal-drawer"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -20,8 +27,14 @@ import {
 import { Input } from "@/components/ui/input"
 import { apiErrorMessage } from "@/lib/api"
 import { formatDate, formatMoney, roundMoney } from "@/lib/format"
-import { useDeleteGoal, useGoals, useUpdateGoal } from "@/lib/queries"
-import type { Goal } from "@/lib/types"
+import {
+  useAccounts,
+  useAddGoalContribution,
+  useDeleteGoal,
+  useGoalContributions,
+  useGoals,
+} from "@/lib/queries"
+import type { Account, Goal } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 function daysLeft(deadline: string | null) {
@@ -34,10 +47,17 @@ function GoalPlate({
   goal,
   adding,
   amount,
+  sourceAccountId,
+  accounts,
+  accountsLoading,
+  accountsError,
   onAmount,
+  onSourceAccount,
+  onRetryAccounts,
   onStartAdding,
   onCancelAdding,
   onSaveMoney,
+  onViewHistory,
   onEdit,
   onDelete,
   saving,
@@ -46,10 +66,17 @@ function GoalPlate({
   goal: Goal
   adding: boolean
   amount: string
+  sourceAccountId: string
+  accounts: Account[]
+  accountsLoading: boolean
+  accountsError: boolean
   onAmount: (value: string) => void
+  onSourceAccount: (value: string) => void
+  onRetryAccounts: () => void
   onStartAdding: () => void
   onCancelAdding: () => void
   onSaveMoney: () => void
+  onViewHistory: () => void
   onEdit: () => void
   onDelete: () => void
   saving: boolean
@@ -61,6 +88,7 @@ function GoalPlate({
   const percent = Math.min(Math.max(goal.progress_percent, 0), 100)
   const left = daysLeft(goal.deadline)
   const overdue = left !== null && left < 0
+  const selectedAccount = accounts.find((account) => String(account.id) === sourceAccountId)
 
   return (
     <article
@@ -80,7 +108,7 @@ function GoalPlate({
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-medium leading-tight">{goal.name}</p>
-            <p className="tabular mt-1 flex flex-wrap items-baseline text-[11px] text-muted-foreground">
+            <p className="tabular mt-2 flex flex-wrap items-baseline text-[11px] text-muted-foreground">
               <span>{formatMoney(saved)}</span>
               <span className="mx-[0.32em]">of</span>
               <span>{formatMoney(target)}</span>
@@ -105,6 +133,10 @@ function GoalPlate({
               <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem onClick={onViewHistory}>
+                <Clock3 className="size-4" />
+                Contribution history
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={onStartAdding}>
                 <Plus className="size-4" />
                 Add money
@@ -139,7 +171,7 @@ function GoalPlate({
         {adding && (
           <div className="mt-3">
             <form
-              className="flex items-center gap-1.5"
+              className="flex flex-col gap-1.5"
               onSubmit={(event) => {
                 event.preventDefault()
                 onSaveMoney()
@@ -154,23 +186,84 @@ function GoalPlate({
                 className="h-8 flex-1 text-[12px] tabular"
                 aria-label={`Add money to ${goal.name}`}
               />
-              <Button size="icon" className="size-8 shrink-0" type="submit" disabled={saving}>
-                {saving ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <Check className="size-3.5" />
-                )}
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="size-8 shrink-0"
-                type="button"
-                onClick={onCancelAdding}
-                aria-label="Cancel"
+              <span className="text-[10px] text-muted-foreground">From account</span>
+              <Select
+                value={sourceAccountId || null}
+                onValueChange={(value) => onSourceAccount(value ?? "")}
               >
-                <span className="text-[13px] leading-none">×</span>
-              </Button>
+                <SelectTrigger
+                  className="h-8 w-full text-[11px]"
+                  aria-label={`Source account for ${goal.name}`}
+                >
+                  {selectedAccount ? (
+                    selectedAccount.name
+                  ) : (
+                    <SelectValue
+                      placeholder={
+                        accountsLoading
+                          ? "Loading accounts..."
+                          : accountsError
+                            ? "Could not load accounts"
+                            : "Select an account"
+                      }
+                    />
+                  )}
+                </SelectTrigger>
+                <SelectContent>
+                  {accounts.length === 0 ? (
+                    <SelectItem value="none" disabled>
+                      No eligible accounts
+                    </SelectItem>
+                  ) : (
+                    accounts.map((account) => (
+                      <SelectItem key={account.id} value={String(account.id)}>
+                        <span className="flex w-full items-center justify-between gap-4">
+                          <span>{account.name}</span>
+                          <span className="tabular text-muted-foreground">{formatMoney(account.balance)}</span>
+                        </span>
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+              {accountsError ? (
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] text-destructive">Could not load accounts.</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-[10px]"
+                    type="button"
+                    onClick={onRetryAccounts}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : accounts.length === 0 && !accountsLoading ? (
+                <p className="text-[10px] text-muted-foreground">
+                  Add an active non-credit-card account before funding this goal.
+                </p>
+              ) : null}
+              <div className="flex items-center justify-end gap-1.5">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-[11px]"
+                  type="button"
+                  onClick={onCancelAdding}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-7 gap-1 px-2 text-[11px]"
+                  type="submit"
+                  disabled={saving || accountsLoading || accountsError || !sourceAccountId}
+                >
+                  {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                  Add money
+                </Button>
+              </div>
             </form>
             {remaining > 0 && (
               <button
@@ -218,7 +311,8 @@ function GoalPlate({
 
 export function GoalsPage() {
   const goals = useGoals()
-  const updateGoal = useUpdateGoal()
+  const accounts = useAccounts()
+  const addContribution = useAddGoalContribution()
   const deleteGoal = useDeleteGoal()
 
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -226,9 +320,16 @@ export function GoalsPage() {
   const [editing, setEditing] = useState<Goal | null>(null)
   const [addingTo, setAddingTo] = useState<number | null>(null)
   const [amount, setAmount] = useState("")
+  const [sourceAccountId, setSourceAccountId] = useState("")
+  const [historyGoal, setHistoryGoal] = useState<Goal | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Goal | null>(null)
+  const contributions = useGoalContributions(historyGoal?.id ?? null)
 
   const list = useMemo(() => goals.data ?? [], [goals.data])
+  const availableAccounts = useMemo(
+    () => (accounts.data ?? []).filter((account) => account.is_active && account.type !== "credit_card"),
+    [accounts.data],
+  )
 
   const totals = useMemo(
     () =>
@@ -289,11 +390,15 @@ export function GoalsPage() {
       toast.error(`You can add up to ${formatMoney(remainingToSave)}`)
       return
     }
+    if (!sourceAccountId) {
+      toast.error("Choose an account to fund this goal")
+      return
+    }
 
-    updateGoal.mutate(
+    addContribution.mutate(
       {
         id: goal.id,
-        payload: { saved_amount: roundMoney(Number(goal.saved_amount) + value) },
+        payload: { amount: value, account_id: Number(sourceAccountId) },
       },
       {
         onSuccess: () => {
@@ -309,8 +414,9 @@ export function GoalsPage() {
           )
           setAddingTo(null)
           setAmount("")
+          setSourceAccountId("")
         },
-        onError: (error) => toast.error(apiErrorMessage(error, "Could not add money")),
+        onError: (error) => toast.error(apiErrorMessage(error, "Could not fund goal")),
       },
     )
   }
@@ -324,22 +430,31 @@ export function GoalsPage() {
     goal,
     adding: addingTo === goal.id,
     amount: addingTo === goal.id ? amount : "",
+    sourceAccountId,
+    accounts: availableAccounts,
+    accountsLoading: accounts.isLoading,
+    accountsError: accounts.isError,
     onAmount: setAmount,
+    onSourceAccount: setSourceAccountId,
+    onRetryAccounts: () => void accounts.refetch(),
     onStartAdding: () => {
       setAddingTo(goal.id)
       setAmount("")
+      setSourceAccountId("")
     },
     onCancelAdding: () => {
       setAddingTo(null)
       setAmount("")
+      setSourceAccountId("")
     },
     onSaveMoney: () => saveMoney(goal),
+    onViewHistory: () => setHistoryGoal(goal),
     onEdit: () => {
       setEditing(goal)
       setDrawerOpen(true)
     },
     onDelete: () => setPendingDelete(goal),
-    saving: updateGoal.isPending && addingTo === goal.id,
+    saving: addContribution.isPending && addingTo === goal.id,
   })
 
   return (
@@ -425,6 +540,15 @@ export function GoalsPage() {
                       variant="ghost"
                       size="icon"
                       className="size-6 text-muted-foreground"
+                      onClick={() => setHistoryGoal(goal)}
+                      aria-label={`View contribution history for ${goal.name}`}
+                    >
+                      <Clock3 className="size-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-6 text-muted-foreground"
                       onClick={() => setPendingDelete(goal)}
                       aria-label={`Delete ${goal.name}`}
                     >
@@ -452,7 +576,7 @@ export function GoalsPage() {
             <DialogTitle className="text-[15px]">Delete goal</DialogTitle>
             <DialogDescription className="text-[12.5px]">
               {pendingDelete?.name} · {formatMoney(Number(pendingDelete?.saved_amount ?? 0))} saved.
-              Deleting it removes the saved progress.
+              Deleting it removes the goal, but does not refund contributions to their source accounts.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
@@ -477,6 +601,52 @@ export function GoalsPage() {
               Delete
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(historyGoal)} onOpenChange={(open) => !open && setHistoryGoal(null)}>
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-[15px]">Contribution history</DialogTitle>
+            <DialogDescription className="text-[12.5px]">
+              Money added to {historyGoal?.name} and the account it came from.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="max-h-[55vh] overflow-y-auto">
+            {contributions.isLoading ? (
+              <p className="py-5 text-center text-[12px] text-muted-foreground">Loading history...</p>
+            ) : contributions.isError ? (
+              <div className="py-5 text-center">
+                <p className="text-[12px] text-destructive">Could not load contribution history.</p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-1"
+                  onClick={() => void contributions.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : (contributions.data?.length ?? 0) === 0 ? (
+              <p className="py-5 text-center text-[12px] text-muted-foreground">No contributions yet.</p>
+            ) : (
+              <ul className="divide-y divide-border/60">
+                {contributions.data?.map((contribution) => (
+                  <li key={contribution.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-[12.5px]">
+                        Added {formatMoney(contribution.amount)} from {contribution.account_name}
+                      </p>
+                      <p className="mt-1 text-[11px] text-muted-foreground">{formatDate(contribution.date)}</p>
+                    </div>
+                    <span className="tabular shrink-0 text-[12px] font-medium">
+                      {formatMoney(contribution.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

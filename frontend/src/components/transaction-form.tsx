@@ -26,7 +26,7 @@ const schema = z.object({
     .min(1, "Enter an amount")
     .refine((value) => Number(value.replace(/,/g, "")) > 0, "Amount must be greater than 0"),
   category_id: z.string().min(1, "Choose a category"),
-  account_id: z.string().optional(),
+  account_id: z.string().min(1, "Choose an account").refine((value) => value !== "none", "Choose an account"),
   date: z.string().min(1, "Choose a date"),
   description: z.string().max(200, "Up to 200 characters").optional(),
 })
@@ -60,7 +60,7 @@ export function TransactionForm({
       type: defaultValues?.type ?? "expense",
       amount: defaultValues?.amount ?? "",
       category_id: defaultValues?.category_id ?? "",
-      account_id: defaultValues?.account_id ?? "",
+      account_id: defaultValues?.account_id ?? "none",
       date: defaultValues?.date ?? todayISO(),
       description: defaultValues?.description ?? "",
     },
@@ -95,8 +95,7 @@ export function TransactionForm({
       amount,
       type: values.type,
       category_id: Number(values.category_id),
-      account_id:
-        values.account_id && values.account_id !== "none" ? Number(values.account_id) : null,
+      account_id: Number(values.account_id),
       date: `${values.date}T10:00:00`,
       description: values.description?.trim() || undefined,
     })
@@ -207,64 +206,64 @@ export function TransactionForm({
         </div>
       </div>
 
-      {accountOptions.length > 0 && (
-        <div>
-          <Label className="text-[11px] text-muted-foreground">
-            {selectedType === "income" ? "Received in" : "Paid from"}
-          </Label>
-          <Controller
-            control={form.control}
-            name="account_id"
-            render={({ field }) => {
-              const selected = accountOptions.find(
-                (account) => String(account.id) === field.value,
-              )
-              const SelectedIcon = selected ? accountTypeMeta(selected.type).icon : null
+      <div>
+        <Label className="text-[11px] text-muted-foreground">
+          {selectedType === "income" ? "Received in" : "Paid from"}
+        </Label>
+        <Controller
+          control={form.control}
+          name="account_id"
+          render={({ field }) => {
+            const selected = accountOptions.find(
+              (account) => String(account.id) === field.value,
+            )
+            const SelectedIcon = selected ? accountTypeMeta(selected.type).icon : null
 
-              return (
-                <Select
-                  value={field.value || "none"}
-                  onValueChange={(value) => {
-                    field.onChange(value)
-                    form.clearErrors("account_id")
-                  }}
-                >
-                  <SelectTrigger className="mt-1.5 h-10 w-full">
-                    {selected && SelectedIcon ? (
-                      <>
-                        <SelectedIcon className="size-3.5 text-muted-foreground" />
-                        {selected.name}
-                      </>
-                    ) : (
-                      <span className="text-muted-foreground">No account</span>
-                    )}
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No account</SelectItem>
-                    {accountOptions.map((account) => {
-                      const Icon = accountTypeMeta(account.type).icon
-                      return (
-                        <SelectItem key={account.id} value={String(account.id)}>
-                          <Icon className="size-3.5 text-muted-foreground" />
-                          {account.name}
-                        </SelectItem>
-                      )
-                    })}
-                  </SelectContent>
-                </Select>
-              )
-            }}
-          />
-          <p className="mt-1 text-[10.5px] text-muted-foreground">
-            Account balance updates automatically from its transactions.
+            return (
+              <Select
+                value={field.value || "none"}
+                onValueChange={(value) => {
+                  field.onChange(value)
+                  form.clearErrors("account_id")
+                }}
+              >
+                <SelectTrigger className="mt-1.5 h-10 w-full" disabled={accountOptions.length === 0}>
+                  {selected && SelectedIcon ? (
+                    <>
+                      <SelectedIcon className="size-3.5 text-muted-foreground" />
+                      {selected.name}
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">
+                      {accountOptions.length === 0 ? "No accounts available" : "Select account"}
+                    </span>
+                  )}
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none" disabled>Select account</SelectItem>
+                  {accountOptions.map((account) => {
+                    const Icon = accountTypeMeta(account.type).icon
+                    return (
+                      <SelectItem key={account.id} value={String(account.id)}>
+                        <Icon className="size-3.5 text-muted-foreground" />
+                        {account.name}
+                      </SelectItem>
+                    )
+                  })}
+                </SelectContent>
+              </Select>
+            )
+          }}
+        />
+        <p className="mt-1 text-[10.5px] text-muted-foreground">
+          Select an account; its balance updates automatically from transactions.
+        </p>
+        {errors.account_id && (
+          <p role="alert" className="mt-1.5 text-[11px] text-destructive">
+            {errors.account_id.message}
           </p>
-          {errors.account_id && (
-            <p role="alert" className="mt-1.5 text-[11px] text-destructive">
-              {errors.account_id.message}
-            </p>
-          )}
-        </div>
-      )}
+        )}
+      </div>
 
       <div>
         <Label htmlFor="description" className="text-[11px] text-muted-foreground">

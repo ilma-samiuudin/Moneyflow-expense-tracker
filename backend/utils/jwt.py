@@ -30,7 +30,16 @@ if SECRET_KEY in _PLACEHOLDER_SECRETS or len(SECRET_KEY) < 32:
 ALGORITHM = "HS256"
 
 # Session ko lamba rakha hai taake har baar login na karna pare (default 30 din).
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES") or 60 * 24 * 30)
+_configured_expiry = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES")
+try:
+    ACCESS_TOKEN_EXPIRE_MINUTES = int(_configured_expiry or 60 * 24 * 30)
+except ValueError:
+    print("[security] Invalid ACCESS_TOKEN_EXPIRE_MINUTES; using 30 days.")
+    ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 30
+
+if ACCESS_TOKEN_EXPIRE_MINUTES <= 0:
+    print("[security] ACCESS_TOKEN_EXPIRE_MINUTES must be positive; using 30 days.")
+    ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 30
 
 security = HTTPBearer()
 optional_security = HTTPBearer(auto_error=False)

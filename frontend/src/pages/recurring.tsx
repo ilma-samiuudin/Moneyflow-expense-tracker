@@ -7,6 +7,7 @@ import {
   Play,
   Plus,
   Repeat,
+  RotateCw,
   Trash2,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -27,35 +28,42 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { apiErrorMessage } from "@/lib/api"
-import { formatDate, formatMoney } from "@/lib/format"
+import { formatDate, formatMoney, roundMoney } from "@/lib/format"
 import {
+  useAccounts,
   useCategories,
   useDeleteRecurring,
   useMarkRecurringPaid,
+  useNotifications,
   useRecurring,
+  useRetryRecurring,
   useRunRecurring,
   useUpdateRecurring,
 } from "@/lib/queries"
 import type { RecurringFrequency, RecurringRule } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
+const DAYS_PER_YEAR = 365.2425
 const MONTHLY_FACTOR: Record<RecurringFrequency, number> = {
-  daily: 30.44,
-  weekly: 4.345,
+  daily: DAYS_PER_YEAR / 12,
+  weekly: DAYS_PER_YEAR / 7 / 12,
   monthly: 1,
   yearly: 1 / 12,
 }
 
 function monthlyAmount(rule: RecurringRule) {
-  return Number(rule.amount) * MONTHLY_FACTOR[rule.frequency]
+  return roundMoney(Number(rule.amount) * MONTHLY_FACTOR[rule.frequency])
 }
 
 export function RecurringPage() {
   const rules = useRecurring()
+  const accounts = useAccounts()
   const categories = useCategories()
   const updateRecurring = useUpdateRecurring()
   const deleteRecurring = useDeleteRecurring()
   const markPaid = useMarkRecurringPaid()
+  const notifications = useNotifications(60_000)
+  const retryRecurring = useRetryRecurring()
   const runRecurring = useRunRecurring()
 
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -68,13 +76,27 @@ export function RecurringPage() {
     const active = list.filter((rule) => rule.is_active)
     const expense = active
       .filter((rule) => rule.type === "expense")
-      .reduce((sum, rule) => sum + monthlyAmount(rule), 0)
+      .reduce((sum, rule) => roundMoney(sum + monthlyAmount(rule)), 0)
     const income = active
       .filter((rule) => rule.type === "income")
-      .reduce((sum, rule) => sum + monthlyAmount(rule), 0)
+      .reduce((sum, rule) => roundMoney(sum + monthlyAmount(rule)), 0)
 
     return { active: active.length, expense, income }
   }, [list])
+
+  const accountTotals = new Map<number | null, number>()
+  for (const rule of list) {
+    if (!rule.is_active || rule.type !== "expense") continue
+    const current = accountTotals.get(rule.account_id) ?? 0
+    accountTotals.set(rule.account_id, roundMoney(current + monthlyAmount(rule)))
+  }
+  const accountBreakdown = Array.from(accountTotals, ([accountId, amount]) => ({
+    id: accountId,
+    name: accountId === null
+      ? "Account required"
+      : accounts.data?.find((account) => account.id === accountId)?.name ?? "Account",
+    amount,
+  })).sort((a, b) => b.amount - a.amount)
 
   const categoryName = (id: number) =>
     categories.data?.find((category) => category.id === id)?.name ?? "Uncategorised"
@@ -92,11 +114,17 @@ export function RecurringPage() {
   const runNow = () => {
     runRecurring.mutate(undefined, {
       onSuccess: (result) => {
-        toast.success(
-          result.created_transactions > 0
-            ? `${result.created_transactions} transactions created`
-            : "No rules are due",
-        )
+        if (result.skipped_transactions > 0) {
+          toast.warning(
+            `${result.created_transactions} created; ${result.skipped_transactions} recurring payment(s) skipped. Check the rule cards for the reason.`,
+          )
+        } else {
+          toast.success(
+            result.created_transactions > 0
+              ? `${result.created_transactions} transactions created`
+              : "No rules are due",
+          )
+        }
       },
       onError: (error) => toast.error(apiErrorMessage(error, "Run failed")),
     })
@@ -104,12 +132,12 @@ export function RecurringPage() {
 
   return (
     <div className="mx-auto w-full max-w-[900px]">
-      <section className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-3">
-        <div>
+      <section className="flex flex-col gap-3 border-b border-border/60 pb-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 flex-1">
           <p className="text-[11px] text-muted-foreground">Monthly committed</p>
-          <p className="tabular text-[22px] font-semibold tracking-tight leading-tight">
+          <p className="tabular text-[clamp(18px,5vw,22px)] font-semibold tracking-tight leading-tight">
             {formatMoney(summary.expense)}
-            <span className="text-[13px] font-normal text-muted-foreground">
+            <span className="text-[clamp(11px,3vw,13px)] font-normal text-muted-foreground">
               {" "}
               out · {formatMoney(summary.income)} in
             </span>
@@ -118,9 +146,31 @@ export function RecurringPage() {
             {summary.active} active {summary.active === 1 ? "rule" : "rules"} ·{" "}
             {list.length - summary.active} paused
           </p>
+          <div className="mt-2.5 border-t border-border/50 pt-2">
+            <p className="text-[10px] font-medium text-muted-foreground">
+              Monthly expense by account
+            </p>
+            {accountBreakdown.length > 0 ? (
+              <div className="mt-1.5 grid grid-cols-1 gap-1.5 min-[360px]:grid-cols-2 sm:max-w-2xl">
+                {accountBreakdown.map((item) => (
+                  <div
+                    key={item.id ?? "unassigned"}
+                    className="flex min-w-0 items-center justify-between gap-2 rounded-md bg-muted/30 px-2 py-1"
+                  >
+                    <span className="truncate text-[10px] text-muted-foreground">{item.name}</span>
+                    <span className="tabular shrink-0 text-[10.5px] font-semibold">
+                      {formatMoney(item.amount)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1 text-[10px] text-muted-foreground">No active expense rules</p>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:justify-end">
           <Button
             variant="ghost"
             size="sm"
@@ -182,8 +232,18 @@ export function RecurringPage() {
         >
           {list.map((rule, index) => {
             const isIncome = rule.type === "income"
+            const linkedAccount = accounts.data?.find((account) => account.id === rule.account_id)
+            const accountMissing = !isIncome
+              && (!rule.account_id || (linkedAccount && !linkedAccount.is_active))
             const kindLabel = rule.kind.charAt(0).toUpperCase() + rule.kind.slice(1)
             const statusLabel = rule.payment_status.charAt(0).toUpperCase() + rule.payment_status.slice(1)
+            const skippedNotification = (notifications.data ?? []).find((notification) =>
+              !notification.is_read
+              && notification.code?.startsWith(`insufficient_balance:${rule.id}:`),
+            )
+            const skippedDate = skippedNotification?.code?.match(
+              /^insufficient_balance:\d+:(\d{4}-\d{2}-\d{2})$/,
+            )?.[1]
 
             return (
               <li
@@ -206,12 +266,64 @@ export function RecurringPage() {
                   </p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">{kindLabel}</p>
                   <p className="mt-0.5 text-[10.5px] text-muted-foreground">
-                    {categoryName(rule.category_id)} · {rule.frequency} ·{" "}
-                    <span className={cn(rule.payment_status === "paid" && "text-income", rule.payment_status === "overdue" && "text-expense")}>
-                      {rule.is_active ? statusLabel : "paused"}
-                    </span>
-                    {rule.is_active ? ` · ${formatDate(rule.next_run_date)}` : ""}
+                    {categoryName(rule.category_id)} · {rule.frequency}
                   </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <span
+                      className={cn(
+                        "inline-flex rounded-full border px-1.5 py-0.5 text-[9px] font-semibold leading-tight",
+                        skippedNotification || accountMissing
+                          ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+                          : rule.payment_status === "paid"
+                            ? "border-income/25 bg-income/10 text-income"
+                            : rule.payment_status === "overdue"
+                              ? "border-expense/25 bg-expense/10 text-expense"
+                              : "border-border bg-muted/50 text-muted-foreground",
+                      )}
+                    >
+                      {skippedNotification
+                        ? "Skipped · insufficient balance"
+                        : accountMissing
+                          ? "Account required"
+                        : rule.is_active
+                          ? statusLabel
+                          : "paused"}
+                    </span>
+                    {rule.is_active && <span>{formatDate(rule.next_run_date)}</span>}
+                  </div>
+                  {skippedNotification && skippedDate && (
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      className="mt-1.5 border-red-500/25 text-red-700 hover:bg-red-500/10 dark:text-red-300"
+                      disabled={retryRecurring.isPending}
+                      onClick={() => retryRecurring.mutate(
+                        { id: rule.id, occurrenceDate: skippedDate },
+                        {
+                          onSuccess: () => toast.success(`${rule.description || kindLabel} payment retried`),
+                          onError: (error) => toast.error(apiErrorMessage(error, "Retry failed")),
+                        },
+                      )}
+                    >
+                      {retryRecurring.isPending
+                        ? <Loader2 className="size-3 animate-spin" />
+                        : <RotateCw className="size-3" />}
+                      Retry
+                    </Button>
+                  )}
+                  {accountMissing && (
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      className="mt-1.5 border-red-500/25 text-red-700 hover:bg-red-500/10 dark:text-red-300"
+                      onClick={() => {
+                        setEditing(rule)
+                        setDrawerOpen(true)
+                      }}
+                    >
+                      Select account
+                    </Button>
+                  )}
                 </div>
 
                 <div className="text-right">

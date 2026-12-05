@@ -3,13 +3,14 @@ import { formatMoney } from "@/lib/format"
 import type {
   Account,
   AccountInput,
-  ActiveMonth,
   AppNotification,
   BudgetStatus,
   Category,
   DashboardSummary,
   DailyPoint,
   Forecast,
+  GoalContribution,
+  GoalContributionInput,
   Goal,
   GoalInput,
   GoalPatch,
@@ -29,7 +30,10 @@ import type {
 // Default: Vite proxy (/api -> backend). Set VITE_API_URL to call the backend directly.
 const baseURL = import.meta.env.VITE_API_URL ?? "/api"
 
-export const api = axios.create({ baseURL })
+export const api = axios.create({
+  baseURL,
+  timeout: 20_000,
+})
 
 let tokenGetter: () => string | null = () => null
 let unauthorizedHandler: () => void = () => {}
@@ -140,7 +144,7 @@ export function apiErrorMessage(error: unknown, fallback = "Request failed") {
     if (Array.isArray(detail) && detail.length > 0) {
       return detail.map((item) => item?.msg ?? "").filter(Boolean).join(", ") || fallback
     }
-    if (error.response.status >= 500) return `Server error (${error.response.status}) — backend logs dekhein`
+    if (error.response.status >= 500) return "The server encountered a problem. Please try again."
     if (error.message) return error.message
   }
   return fallback
@@ -157,10 +161,6 @@ export const authApi = {
 export const dashboardApi = {
   get: (month: string) =>
     api.get<DashboardSummary>("/dashboard/", { params: { month } }).then((r) => r.data),
-  activeMonth: (month: string) =>
-    api
-      .get<ActiveMonth>("/dashboard/active-month", { params: { month } })
-      .then((r) => r.data),
 }
 
 export const insightsApi = {
@@ -213,9 +213,18 @@ export const recurringApi = {
     api.post<RecurringRule>("/recurring/", payload).then((r) => r.data),
   update: (id: number, payload: RecurringPatch) =>
     api.put<RecurringRule>(`/recurring/${id}`, payload).then((r) => r.data),
-  markPaid: (id: number) => api.post<RecurringRule>(`/recurring/${id}/paid`).then((r) => r.data),
+  markPaid: (id: number, occurrenceDate?: string) =>
+    api.post<RecurringRule>(`/recurring/${id}/paid`, null, {
+      params: occurrenceDate ? { occurrence_date: occurrenceDate } : undefined,
+    }).then((r) => r.data),
+  retry: (id: number, occurrenceDate: string) =>
+    api.post<RecurringRule>(`/recurring/${id}/retry`, null, {
+      params: { occurrence_date: occurrenceDate },
+    }).then((r) => r.data),
   remove: (id: number) => api.delete(`/recurring/${id}`).then(() => true),
-  run: () => api.post<{ created_transactions: number }>("/recurring/run").then((r) => r.data),
+  run: () =>
+    api.post<{ created_transactions: number; skipped_transactions: number }>("/recurring/run")
+      .then((r) => r.data),
 }
 
 export const transactionsApi = {
@@ -246,6 +255,10 @@ export const goalsApi = {
   create: (payload: GoalInput) => api.post<Goal>("/goals/", payload).then((r) => r.data),
   update: (id: number, payload: GoalPatch) =>
     api.put<Goal>(`/goals/${id}`, payload).then((r) => r.data),
+  contributions: (id: number) =>
+    api.get<GoalContribution[]>(`/goals/${id}/contributions`).then((r) => r.data),
+  addContribution: (id: number, payload: GoalContributionInput) =>
+    api.post<GoalContribution>(`/goals/${id}/contributions`, payload).then((r) => r.data),
   remove: (id: number) => api.delete(`/goals/${id}`).then(() => true),
 }
 
@@ -291,7 +304,11 @@ export const chatApi = {
   conversation: (id: number) =>
     api.get<ChatConversationDetail>(`/chat/conversations/${id}`).then((response) => response.data),
   ask: (message: string, conversation_id: number | null, month: string) =>
-    api.post<{ reply: string; conversation_id: number }>("/chat", { message, conversation_id, month }).then((response) => response.data),
+    api.post<{ reply: string; conversation_id: number }>(
+      "/chat",
+      { message, conversation_id, month },
+      { timeout: 60_000 },
+    ).then((response) => response.data),
   deleteConversation: (id: number) =>
     api.delete(`/chat/conversations/${id}`).then(() => true),
   clearConversations: () => api.delete("/chat/conversations").then(() => true),
@@ -305,5 +322,5 @@ export function downloadBlob(blob: Blob, filename: string) {
   document.body.appendChild(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

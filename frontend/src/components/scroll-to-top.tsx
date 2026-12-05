@@ -4,7 +4,7 @@ import { ArrowUp } from "lucide-react"
 
 const RADIUS = 20
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
-const VISIBLE_AFTER = 320
+const VISIBLE_AFTER = 160
 
 /**
  * Returns to the top of a long page. Appears once the reader has scrolled past
@@ -18,11 +18,12 @@ export function ScrollToTop() {
 
   useEffect(() => {
     let frame = 0
+    const scrollElement = document.scrollingElement ?? document.documentElement
 
     const read = () => {
       frame = 0
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight
-      const offset = window.scrollY
+      const scrollable = scrollElement.scrollHeight - window.innerHeight
+      const offset = scrollElement.scrollTop
       setVisible(offset > VISIBLE_AFTER)
       setProgress(scrollable > 0 ? Math.min(1, Math.max(0, offset / scrollable)) : 0)
     }
@@ -34,11 +35,14 @@ export function ScrollToTop() {
     read()
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
+    const observer = new ResizeObserver(schedule)
+    observer.observe(document.body)
 
     return () => {
       if (frame) window.cancelAnimationFrame(frame)
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
+      observer.disconnect()
     }
   }, [])
 

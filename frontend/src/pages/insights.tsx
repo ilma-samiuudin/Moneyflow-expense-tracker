@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react"
+import { Suspense, lazy, useMemo, useState } from "react"
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -51,14 +51,19 @@ function Fact({
 export function InsightsPage() {
   const month = usePrefsStore((state) => state.month)
   const initialRange = monthRange(month)
-  const [startDate, setStartDate] = useState(initialRange.start_date)
-  const [endDate, setEndDate] = useState(initialRange.end_date)
+  const [reportRange, setReportRange] = useState({
+    month,
+    startDate: initialRange.start_date,
+    endDate: initialRange.end_date,
+  })
   const [exporting, setExporting] = useState(false)
-  useEffect(() => {
-    const range = monthRange(month)
-    setStartDate(range.start_date)
-    setEndDate(range.end_date)
-  }, [month])
+  const startDate = reportRange.month === month
+    ? reportRange.startDate
+    : monthRange(month).start_date
+  const endDate = reportRange.month === month
+    ? reportRange.endDate
+    : monthRange(month).end_date
+
   const overview = useOverview(month)
   const forecast = useForecast(month)
   const daily = useDailySpend(month)
@@ -120,8 +125,8 @@ export function InsightsPage() {
 
       <section className="glass-card page-card-in flex flex-wrap items-end gap-3 p-4" style={{ animationDelay: "40ms" }}>
         <div className="mr-auto"><p className="text-sm font-medium">Custom date range</p><p className="mt-1 text-xs text-muted-foreground">Choose dates to export a tailored report.</p></div>
-        <label className="grid gap-1 text-[11px] text-muted-foreground">From<Input type="date" value={startDate} max={endDate} onChange={(e)=>setStartDate(e.target.value)} className="w-[150px]"/></label>
-        <label className="grid gap-1 text-[11px] text-muted-foreground">To<Input type="date" value={endDate} min={startDate} onChange={(e)=>setEndDate(e.target.value)} className="w-[150px]"/></label>
+        <label className="grid gap-1 text-[11px] text-muted-foreground">From<Input type="date" value={startDate} max={endDate} onChange={(event)=>setReportRange({ month, startDate: event.target.value, endDate })} className="w-[150px]"/></label>
+        <label className="grid gap-1 text-[11px] text-muted-foreground">To<Input type="date" value={endDate} min={startDate} onChange={(event)=>setReportRange({ month, startDate, endDate: event.target.value })} className="w-[150px]"/></label>
         <Button disabled={!startDate||!endDate||exporting} onClick={async()=>{setExporting(true);try{const blob=await reportsApi.export("csv",{start_date:startDate,end_date:endDate});downloadBlob(blob,`finance-report-${startDate}-${endDate}.csv`);toast.success("Report downloaded")}catch{toast.error("Could not export report")}finally{setExporting(false)}}}>{exporting?"Preparing…":"Export report"}</Button>
       </section>
 

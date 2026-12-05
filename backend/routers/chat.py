@@ -479,7 +479,7 @@ def chat(
             api_key = os.getenv("GROQ_API_KEY")
             if not api_key:
                 raise HTTPException(status_code=503, detail="The chat assistant is not configured yet.")
-            client = Groq(api_key=api_key)
+            client = Groq(api_key=api_key, timeout=20.0, max_retries=1)
             response = client.chat.completions.create(
                 model=MODEL_NAME,
                 messages=messages,

@@ -12,6 +12,7 @@ import {
 } from "@/lib/api"
 import type {
   AccountInput,
+  GoalContributionInput,
   GoalInput,
   GoalPatch,
   RecurringInput,
@@ -26,6 +27,7 @@ const FINANCE_KEYS = [
   ["trend"],
   ["top-categories"],
   ["goals"],
+  ["goal-contributions"],
   ["accounts"],
   ["daily"],
   ["forecast"],
@@ -78,6 +80,17 @@ export function useTransactions(filters: TransactionFilters) {
 
 export function useGoals() {
   return useQuery({ queryKey: ["goals"], queryFn: goalsApi.list })
+}
+
+export function useGoalContributions(goalId: number | null) {
+  return useQuery({
+    queryKey: ["goal-contributions", goalId],
+    queryFn: () => {
+      if (goalId === null) throw new Error("A goal is required to load contributions.")
+      return goalsApi.contributions(goalId)
+    },
+    enabled: goalId !== null,
+  })
 }
 
 export function useBudgetStatus(month: string, enabled = true) {
@@ -199,6 +212,16 @@ export function useUpdateGoal() {
   })
 }
 
+export function useAddGoalContribution() {
+  const invalidate = useInvalidateFinance()
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: GoalContributionInput }) =>
+      goalsApi.addContribution(id, payload),
+    onSuccess: invalidate,
+  })
+}
+
 export function useDeleteGoal() {
   const invalidate = useInvalidateFinance()
 
@@ -229,7 +252,7 @@ export function useOverview(month: string) {
   })
 }
 
-export function useNotifications() {
+export function useNotifications(refetchInterval?: number) {
   const queryClient = useQueryClient()
   return useQuery({
     queryKey: ["notifications"],
@@ -240,6 +263,7 @@ export function useNotifications() {
       })
       return items
     },
+    refetchInterval,
     refetchOnMount: "always",
   })
 }
@@ -332,7 +356,28 @@ export function useMarkRecurringPaid() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: number) => recurringApi.markPaid(id),
+    mutationFn: (input: number | { id: number; occurrenceDate: string }) =>
+      typeof input === "number"
+        ? recurringApi.markPaid(input)
+        : recurringApi.markPaid(input.id, input.occurrenceDate),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["recurring"] })
+      invalidate()
+    },
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: ["notifications"] })
+      void queryClient.invalidateQueries({ queryKey: ["notifications", "unread"] })
+    },
+  })
+}
+
+export function useRetryRecurring() {
+  const invalidate = useInvalidateFinance()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, occurrenceDate }: { id: number; occurrenceDate: string }) =>
+      recurringApi.retry(id, occurrenceDate),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recurring"] })
       invalidate()

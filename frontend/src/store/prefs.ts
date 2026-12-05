@@ -21,7 +21,7 @@ export const usePrefsStore = create<PrefsState>()(
   persist(
     (set) => ({
       month: currentMonth(),
-      theme: "light",
+      theme: "dark",
       colorway: "olive",
       notificationsEnabled: true,
       setMonth: (month) => set({ month }),
@@ -31,11 +31,29 @@ export const usePrefsStore = create<PrefsState>()(
     }),
     {
       name: "expense-tracker-prefs",
-      version: 1,
+      version: 3,
       storage: safePersistStorage(),
-      migrate: (persistedState) => ({
-        ...(persistedState as Partial<PrefsState>),
-        theme: "light",
+      migrate: (persistedState) => {
+        const preferences = persistedState as Partial<PrefsState>
+        return {
+          ...preferences,
+          month: currentMonth(),
+          theme: "dark",
+        }
+      },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return
+        if (state.theme !== "light" && state.theme !== "dark") {
+          state.setTheme("dark")
+        }
+        if (!["olive", "ocean", "plum"].includes(state.colorway)) {
+          state.setColorway("olive")
+        }
+      },
+      partialize: (state) => ({
+        theme: state.theme,
+        colorway: state.colorway,
+        notificationsEnabled: state.notificationsEnabled,
       }),
     },
   ),

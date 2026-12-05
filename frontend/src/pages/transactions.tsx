@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { ChevronDown, ChevronLeft, ChevronRight, Download, Loader2, Pencil, Search, X } from "lucide-react"
+import { ChevronDown, ChevronLeft, ChevronRight, Download, Loader2, LockKeyhole, Pencil, Search, X } from "lucide-react"
 import { toast } from "sonner"
 import { DeleteTransactionDialog } from "@/components/delete-dialog"
 import { TransactionDrawer } from "@/components/transaction-drawer"
@@ -44,22 +44,30 @@ export function TransactionsPage() {
   const [rawQuery, setRawQuery] = useState("")
   const [query, setQuery] = useState("")
   const [type, setType] = useState<"all" | "income" | "expense">("all")
-  const [page, setPage] = useState(0)
+  const [pageState, setPageState] = useState({ key: "", page: 0 })
   const [exporting, setExporting] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [selected, setSelected] = useState<Transaction | null>(null)
 
   const categoryName = searchParams.get("category") ?? ""
   const categoryId = categories.data?.find((item) => item.name === categoryName)?.id
+  const filterKey = JSON.stringify([month, query, type, categoryId])
+  const page = pageState.key === filterKey ? pageState.page : 0
+  const setPage = (next: number | ((current: number) => number)) => {
+    setPageState((current) => {
+      const currentPage = current.key === filterKey ? current.page : 0
+      const nextPage = typeof next === "function" ? next(currentPage) : next
+      return { key: filterKey, page: Math.max(nextPage, 0) }
+    })
+  }
 
   useEffect(() => {
-    const timer = setTimeout(() => setQuery(rawQuery.trim()), 300)
+    const timer = setTimeout(() => {
+      setQuery(rawQuery.trim())
+      setPageState({ key: "", page: 0 })
+    }, 300)
     return () => clearTimeout(timer)
   }, [rawQuery])
-
-  useEffect(() => {
-    setPage(0)
-  }, [query, type, categoryId, month])
 
   const filters = {
     month,
@@ -78,6 +86,7 @@ export function TransactionsPage() {
     const next = new URLSearchParams(searchParams)
     next.delete("category")
     setSearchParams(next)
+    setPage(0)
   }
 
   const exportReport = async (format: "csv" | "pdf") => {
@@ -117,7 +126,10 @@ export function TransactionsPage() {
           />
         </div>
 
-        <Select value={type} onValueChange={(value) => setType(value as typeof type)}>
+        <Select value={type} onValueChange={(value) => {
+          setType(value as typeof type)
+          setPage(0)
+        }}>
           <SelectTrigger className="h-9 w-[124px] max-w-full shrink-0" aria-label="Filter by type">
             <span className="capitalize">
               {type === "all" ? "All types" : type}
@@ -140,6 +152,7 @@ export function TransactionsPage() {
               if (name) next.set("category", name)
             }
             setSearchParams(next)
+            setPage(0)
           }}
         >
           <SelectTrigger className="h-9 w-[168px] max-w-full shrink-0" aria-label="Filter by category">
@@ -163,6 +176,7 @@ export function TransactionsPage() {
             onClick={() => {
               setRawQuery("")
               setType("all")
+              setPage(0)
               clearCategory()
             }}
           >
@@ -225,6 +239,7 @@ export function TransactionsPage() {
               onClick={() => {
                 setRawQuery("")
                 setType("all")
+                setPage(0)
                 clearCategory()
               }}
             >
@@ -236,6 +251,8 @@ export function TransactionsPage() {
             <ul className="divide-y divide-border/50 md:hidden">
               {rows.map((transaction) => {
                 const isIncome = transaction.type === "income"
+                const isTransfer = transaction.type === "transfer_in" || transaction.type === "transfer_out"
+                const isGoalContribution = transaction.goal_id !== null
                 const name = categories.data?.find(
                   (category) => category.id === transaction.category_id,
                 )?.name
@@ -245,6 +262,7 @@ export function TransactionsPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(transaction)}
+                      disabled={isGoalContribution}
                       className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-3 text-left transition-colors active:bg-secondary/60"
                     >
                       <span
@@ -268,21 +286,27 @@ export function TransactionsPage() {
                         </span>
                         <span className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <span className="tabular shrink-0">{formatDate(transaction.date)}</span>
-                          <span className="truncate">{name ?? "Uncategorised"}</span>
+                          <span className="truncate">{isTransfer || isGoalContribution ? "Transfer" : name ?? "Uncategorised"}</span>
                           <span className="ml-auto shrink-0 capitalize">{transaction.type}</span>
                         </span>
                       </span>
                     </button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-9 shrink-0 text-muted-foreground"
-                      onClick={() => openEdit(transaction)}
-                      aria-label="Edit transaction"
-                    >
-                      <Pencil className="size-3.5" />
-                    </Button>
-                    <DeleteTransactionDialog transaction={transaction} />
+                    {isGoalContribution ? (
+                      <LockKeyhole className="mx-3 size-3.5 shrink-0 text-muted-foreground" aria-label="Managed by goal contribution history" />
+                    ) : (
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-9 shrink-0 text-muted-foreground"
+                          onClick={() => openEdit(transaction)}
+                          aria-label="Edit transaction"
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
+                        <DeleteTransactionDialog transaction={transaction} />
+                      </>
+                    )}
                   </li>
                 )
               })}
@@ -304,6 +328,8 @@ export function TransactionsPage() {
             <TableBody>
               {rows.map((transaction) => {
                 const isIncome = transaction.type === "income"
+                const isTransfer = transaction.type === "transfer_in" || transaction.type === "transfer_out"
+                const isGoalContribution = transaction.goal_id !== null
                 const name = categories.data?.find(
                   (category) => category.id === transaction.category_id,
                 )?.name
@@ -311,8 +337,8 @@ export function TransactionsPage() {
                 return (
                   <TableRow
                     key={transaction.id}
-                    className="motion-row cursor-pointer"
-                    onClick={() => openEdit(transaction)}
+                    className={cn("motion-row", !isGoalContribution && "cursor-pointer")}
+                    onClick={isGoalContribution ? undefined : () => openEdit(transaction)}
                   >
                     <TableCell className="tabular text-[12px] text-muted-foreground">
                       {formatDate(transaction.date)}
@@ -321,7 +347,7 @@ export function TransactionsPage() {
                       {transaction.description || "No note"}
                     </TableCell>
                     <TableCell className="text-[12px] text-muted-foreground">
-                      {name ?? "Uncategorised"}
+                      {isTransfer || isGoalContribution ? "Transfer" : name ?? "Uncategorised"}
                     </TableCell>
                     <TableCell>
                       <span
@@ -353,16 +379,22 @@ export function TransactionsPage() {
                         className="flex items-center justify-end gap-1"
                         onClick={(event) => event.stopPropagation()}
                       >
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-7 text-muted-foreground"
-                          onClick={() => openEdit(transaction)}
-                          aria-label="Edit transaction"
-                        >
-                          <Pencil className="size-3.5" />
-                        </Button>
-                        <DeleteTransactionDialog transaction={transaction} />
+                        {isGoalContribution ? (
+                          <LockKeyhole className="mr-2 size-3.5 text-muted-foreground" aria-label="Managed by goal contribution history" />
+                        ) : (
+                          <>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-7 text-muted-foreground"
+                              onClick={() => openEdit(transaction)}
+                              aria-label="Edit transaction"
+                            >
+                              <Pencil className="size-3.5" />
+                            </Button>
+                            <DeleteTransactionDialog transaction={transaction} />
+                          </>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>

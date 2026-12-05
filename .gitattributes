@@ -1,0 +1,16 @@
+# Normalise line endings so Windows checkouts stop printing
+# "LF will be replaced by CRLF" on every commit.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
