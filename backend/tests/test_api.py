@@ -3,6 +3,16 @@ from datetime import datetime, timedelta
 import pytest
 
 
+def create_test_account(client, auth, name, opening_balance=100000):
+    response = client.post("/accounts/", json={
+        "name": name,
+        "type": "cash",
+        "opening_balance": opening_balance,
+    }, headers=auth)
+    assert response.status_code == 201
+    return response.json()
+
+
 def test_register_login_and_me(client, auth):
     response = client.get("/auth/me", headers=auth)
 
@@ -34,7 +44,7 @@ def test_password_change(client):
         "current_password": "secret123",
         "new_password": "123"
     }, headers=headers)
-    assert short.status_code == 400
+    assert short.status_code == 422
 
     changed = client.put("/auth/password", json={
         "current_password": "secret123",
@@ -48,6 +58,7 @@ def test_password_change(client):
 
 def test_category_update_and_delete_guard(client, auth):
     category = client.post("/categories/", json={"name": "Test Food", "type": "expense"}, headers=auth).json()
+    account = create_test_account(client, auth, "Category guard account")
 
     renamed = client.put("/categories/" + str(category["id"]), json={"name": "Food & Drinks"}, headers=auth)
     assert renamed.status_code == 200
@@ -57,6 +68,7 @@ def test_category_update_and_delete_guard(client, auth):
         "amount": 100,
         "type": "expense",
         "category_id": category["id"],
+        "account_id": account["id"],
         "date": "2026-06-15T10:00:00"
     }, headers=auth)
 
@@ -90,9 +102,11 @@ def test_accounts_transfer_and_balance(client, auth):
 
 
 def test_transaction_lifecycle(client, auth):
+    account = create_test_account(client, auth, "Transaction lifecycle account")
     created = client.post("/transactions/", json={
         "amount": 500,
         "type": "expense",
+        "account_id": account["id"],
         "description": "lunch",
         "date": "2026-11-05T10:00:00"
     }, headers=auth)
@@ -111,9 +125,11 @@ def test_transaction_lifecycle(client, auth):
 
 
 def test_filters_and_pagination(client, auth):
+    account = create_test_account(client, auth, "Filters account")
     client.post("/transactions/", json={
         "amount": 10,
         "type": "expense",
+        "account_id": account["id"],
         "description": "coffee",
         "date": "2026-10-01T09:00:00"
     }, headers=auth)
@@ -121,6 +137,7 @@ def test_filters_and_pagination(client, auth):
     client.post("/transactions/", json={
         "amount": 20,
         "type": "expense",
+        "account_id": account["id"],
         "description": "tea",
         "date": "2026-11-02T09:00:00"
     }, headers=auth)
@@ -134,10 +151,12 @@ def test_filters_and_pagination(client, auth):
 
 
 def test_budget_and_notifications(client, auth):
+    account = create_test_account(client, auth, "Budget account")
     client.post("/budgets/", json={"monthly_limit": 100, "month": "2026-12"}, headers=auth)
     client.post("/transactions/", json={
         "amount": 90,
         "type": "expense",
+        "account_id": account["id"],
         "date": "2026-12-10T10:00:00"
     }, headers=auth)
 
@@ -153,12 +172,14 @@ def test_budget_and_notifications(client, auth):
 
 def test_recurring_generates_transactions(client, auth):
     category = client.post("/categories/", json={"name": "Test Rent", "type": "expense"}, headers=auth).json()
+    account = create_test_account(client, auth, "Recurring rent account")
 
     created = client.post("/recurring/", json={
         "amount": 700,
         "type": "expense",
         "description": "Rent",
         "category_id": category["id"],
+        "account_id": account["id"],
         "frequency": "monthly",
         "start_date": "2026-09-01T00:00:00"
     }, headers=auth)
@@ -172,15 +193,26 @@ def test_recurring_generates_transactions(client, auth):
 
 
 def test_goals_progress(client, auth):
+    account = create_test_account(client, auth, "Goal contributions account")
     goal = client.post("/goals/", json={
         "name": "Bike",
-        "target_amount": 50000,
-        "saved_amount": 10000
+        "target_amount": 50000
     }, headers=auth).json()
-    assert goal["progress_percent"] == 20.0
+    first_contribution = client.post(
+        f"/goals/{goal['id']}/contributions",
+        json={"amount": 10000, "account_id": account["id"]},
+        headers=auth,
+    )
+    assert first_contribution.status_code == 201
+    assert client.get(f"/goals/{goal['id']}", headers=auth).json()["progress_percent"] == 20.0
 
-    updated = client.put("/goals/" + str(goal["id"]), json={"saved_amount": 25000}, headers=auth).json()
-    assert updated["progress_percent"] == 50.0
+    second_contribution = client.post(
+        f"/goals/{goal['id']}/contributions",
+        json={"amount": 15000, "account_id": account["id"]},
+        headers=auth,
+    )
+    assert second_contribution.status_code == 201
+    assert client.get(f"/goals/{goal['id']}", headers=auth).json()["progress_percent"] == 50.0
 
     assert client.put("/goals/" + str(goal["id"]), json={"target_amount": 0}, headers=auth).status_code == 400
     assert client.delete("/goals/" + str(goal["id"]), headers=auth).status_code == 204
@@ -237,7 +269,12 @@ def test_cross_user_isolation(client, auth):
     login = client.post("/auth/login", json={"email": "other@example.com", "password": "secret123"})
     other_auth = {"Authorization": "Bearer " + login.json()["access_token"]}
 
-    created = client.post("/transactions/", json={"amount": 42, "type": "expense"}, headers=auth).json()
+    account = create_test_account(client, auth, "Isolation account")
+    created = client.post(
+        "/transactions/",
+        json={"amount": 42, "type": "expense", "account_id": account["id"]},
+        headers=auth,
+    ).json()
 
     assert client.get("/transactions/" + str(created["id"]), headers=other_auth).status_code == 404
     assert client.delete("/transactions/" + str(created["id"]), headers=other_auth).status_code == 404
@@ -264,6 +301,7 @@ def test_dashboard_safe_to_spend_reserves_bills_and_goal_savings(client, auth):
         "type": "expense",
         "description": "Safe spend test bill",
         "category_id": expense_category["id"],
+        "account_id": account["id"],
         "frequency": "monthly",
         "start_date": due_date.isoformat(),
     }, headers=auth)
@@ -272,7 +310,6 @@ def test_dashboard_safe_to_spend_reserves_bills_and_goal_savings(client, auth):
     goal = client.post("/goals/", json={
         "name": "Safe spend test goal",
         "target_amount": 600,
-        "saved_amount": 0,
         "deadline": (now + timedelta(days=60)).isoformat(),
     }, headers=auth)
     assert goal.status_code == 201
