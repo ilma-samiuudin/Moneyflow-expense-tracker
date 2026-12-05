@@ -5,6 +5,7 @@ dependency and no shared state beyond this process, which is enough for a single
 Uvicorn worker deployment.
 """
 
+import os
 from collections import deque
 from threading import Lock
 from time import monotonic
@@ -18,10 +19,17 @@ _attempts: "dict[str, deque[float]]" = {}
 _lock = Lock()
 
 
+# X-Forwarded-For is client controlled, so it is only trusted when the app really
+# runs behind a proxy (TRUST_PROXY=1). Otherwise anyone could send a fresh header
+# per request and walk past the limiter.
+TRUST_PROXY = (os.getenv("TRUST_PROXY") or "").strip().lower() in {"1", "true", "yes"}
+
+
 def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    if TRUST_PROXY:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
 
 
