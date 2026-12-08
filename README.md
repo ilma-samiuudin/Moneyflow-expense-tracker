@@ -1,76 +1,163 @@
 # MoneyFlow Expense Tracker
 
-A personal finance app for tracking income, expenses, accounts, budgets, and recurring payments. It uses FastAPI and PostgreSQL on the backend, with React and Vite on the frontend.
+MoneyFlow is a full-stack personal finance application for tracking income, expenses, accounts, budgets, savings goals, recurring payments, reports, and notifications. It provides a responsive dashboard, secure user authentication, and an AI-powered website assistant.
 
-## Start the app
+## Live Features
 
-In VS Code, open the project folder and run the **Start expense tracker** task. It starts the backend on port 8000 and the frontend on port 5173. If prompted, allow automatic tasks.
+- Create and manage income and expense transactions
+- Track cash, bank, wallet, and credit-card accounts
+- Transfer funds between accounts
+- Set monthly overall and category budgets
+- Create savings goals and contributions
+- Schedule recurring income, bills, subscriptions, and expenses
+- View financial trends, forecasts, and category insights
+- Export reports as CSV or PDF
+- Receive bill and budget notifications
+- Use light and dark themes
+- Chat with a context-aware assistant that can access the signed-in user's finance data
 
-You can also start both servers from PowerShell:
+## Technology Stack
+
+### Frontend
+
+- **React 19** for the component-based interface
+- **TypeScript** for static type checking
+- **Vite** for development and optimized production builds
+- **React Router** for application navigation
+- **TanStack Query** for server state and caching
+- **Axios** for API communication
+- **Zustand** for client-side application state
+- **Tailwind CSS** for responsive styling
+- **Recharts** for dashboards and financial charts
+- **Radix/Base UI** primitives for accessible interface components
+- **React Hook Form** and **Zod** for forms and validation
+- **Sonner** for notifications
+- **GSAP** and **Motion** for interface animations
+
+### Backend
+
+- **Python** and **FastAPI** for REST API services
+- **SQLAlchemy** for database models and queries
+- **PostgreSQL** for persistent data storage
+- **Neon** for the hosted PostgreSQL database
+- **Pydantic** for request and response validation
+- **python-jose** for JWT authentication
+- **bcrypt** for password hashing
+- **Groq** for the website chatbot
+- **fpdf2** for PDF report generation
+- **Vercel Serverless Functions** for backend hosting
+- **Vercel Cron** for recurring-payment and bill-reminder jobs
+
+### Development and Deployment
+
+- **Git and GitHub** for source control
+- **npm** for frontend dependencies
+- **Vercel** for frontend and backend deployment
+- **Neon PostgreSQL** for managed database hosting
+
+## Local Development
+
+### Prerequisites
+
+- Python 3.10 or newer
+- Node.js 18 or newer
+- npm
+- PostgreSQL or a Neon PostgreSQL database
+
+### Backend
 
 ```powershell
-.\start-dev.ps1
+cd backend
+python -m pip install -r requirements.txt
+copy .env.example .env
+python migrations.py
+python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-To start them separately:
+Configure `DATABASE_URL`, `SECRET_KEY`, and optionally `GROQ_API_KEY` in `backend/.env`.
+
+Generate a secure application key with:
 
 ```powershell
-# Backend
-cd backend
-python -m uvicorn main:app --port 8000 --host 0.0.0.0 --reload
+python -c "import secrets; print(secrets.token_hex(32))"
+```
 
-# Frontend (open a second terminal)
+### Frontend
+
+Open a second terminal:
+
+```powershell
 cd frontend
+npm install
 npm run dev
 ```
 
-## First-time setup
+The frontend is available at `http://localhost:5173`. Local API requests are forwarded to `http://127.0.0.1:8000`.
 
-Install the backend and frontend dependencies, then create the database tables:
+To call a different backend while developing, create `frontend/.env.local`:
 
-```powershell
-cd backend
-pip install -r requirements.txt
-python migrations.py
-
-cd ..\frontend
-npm install
+```text
+VITE_API_URL=https://your-api-domain.vercel.app
 ```
 
-Set `DATABASE_URL` and `SECRET_KEY` in `backend/.env`. Use `backend/.env.example` as a template. After pulling an update that changes the database schema, run `python migrations.py` from the `backend` folder before starting the API.
+Do not place private API keys or database credentials in frontend environment variables.
 
-## Website chatbot
+## Production Deployment on Vercel
 
-The chat button is available on the login, registration, and signed-in pages. The Groq API key and chatbot knowledge base stay on the backend.
+The application is deployed as a single Vercel project:
 
-1. Install the backend dependencies from the project root:
+- React and Vite build the frontend into `frontend/dist`
+- FastAPI runs in `api/index.py`
+- Requests beginning with `/api/` are forwarded to FastAPI
+- Neon PostgreSQL provides the database
+- Vercel Cron runs recurring transactions and bill reminders every six hours
 
-   ```powershell
-   cd backend
-   pip install -r requirements.txt
-   ```
+### Deploy Steps
 
-2. Copy `backend/.env.example` to `backend/.env` if you have not created the file yet. Add `GROQ_API_KEY=your_key_here` and keep your existing `DATABASE_URL` and `SECRET_KEY`. The default model is `openai/gpt-oss-120b`. To use another model supported by your Groq account, set `GROQ_MODEL` in `backend/.env`. Do not put the API key in a frontend environment file.
+1. Create a PostgreSQL database in Neon.
+2. Import the GitHub repository in Vercel.
+3. Keep the project root as the repository root.
+4. Add the following environment variables in Vercel:
+   - `DATABASE_URL`
+   - `SECRET_KEY`
+   - `CRON_SECRET`
+   - `GROQ_API_KEY`
+   - `GROQ_MODEL`
+5. Deploy the project.
 
-3. Copy `backend/knowledge_base.example.txt` to `backend/knowledge_base.txt` and add the website information you want the chatbot to use. This private file is ignored by Git. Only include information you are comfortable sending to Groq when a visitor asks a question.
+`CORS_ORIGINS` is optional for same-project Vercel deployment. Set it only when the frontend and backend use separate domains.
 
-4. Start the app and select the chat button in the bottom-right corner. The frontend sends messages through Vite to the FastAPI `/chat` endpoint. Login is not required.
+Use values that are different from repository examples. Generate secrets locally and store them only in Vercel and local environment files.
 
-The chatbot is asked to use only the knowledge base and a fixed fallback when information is missing. This guides its responses but cannot guarantee that every answer will be accurate.
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
 
-## How the frontend connects
+## Security
 
-The frontend sends API requests to `/api/...`. Vite forwards them to the backend at `127.0.0.1:8000`, so local development does not require CORS configuration. To connect directly to the backend instead, set `VITE_API_URL=http://127.0.0.1:8000` in `frontend/.env`.
+- Environment files and private credentials are ignored by Git
+- Passwords are hashed before database storage
+- Protected API routes require JWT bearer authentication
+- Database and API secrets must be configured outside the source code
+- CORS and security response headers are configured in the backend
+- The chatbot knowledge base is stored on the backend
 
-Login sessions are stored in the browser for 30 days by default. Change `ACCESS_TOKEN_EXPIRE_MINUTES` to use a different duration.
+The Groq API key, Neon database URL, and JWT secret shown in a prior local `.env` file must be treated as exposed and rotated before production use.
 
-## Deploy to Render with Neon
+## Project Structure
 
-The root `render.yaml` defines a free Render web service for the FastAPI backend and a free static site for the frontend. The frontend is configured to call the backend, and the backend allows requests from the deployed frontend.
+```text
+backend/       FastAPI application, routes, models, migrations, and utilities
+frontend/      React and Vite application
+api/           Vercel Python serverless entry point
+vercel.json    Vercel build, routing, and cron configuration
+```
 
-1. Create a PostgreSQL database on Neon and copy its connection string. Keep this value private.
-2. In Render, choose **New > Blueprint** and connect this GitHub repository on the `master` branch.
-3. When Render requests `DATABASE_URL`, paste the Neon connection string. Render generates `SECRET_KEY` automatically.
-4. Deploy the Blueprint. Do not commit the Neon connection string or add it to `backend/.env.example`.
+## Available Commands
 
-The backend runs `migrations.py` when it starts. Render's free web service can sleep when idle, so the first request after inactivity may take longer. Check Neon's free-plan limits and keep database backups; free-plan availability and limits can change.
+```powershell
+npm --prefix frontend run dev
+npm --prefix frontend run build
+npm --prefix frontend run lint
+python -m compileall -q backend api
+```

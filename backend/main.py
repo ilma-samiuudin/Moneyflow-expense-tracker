@@ -3,7 +3,7 @@ import logging
 import os
 import time
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base, SessionLocal
 
@@ -46,6 +46,10 @@ def run_recurring_job():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if os.getenv("VERCEL"):
+        yield
+        return
+
     # This task handles recurring transactions and bill reminders in the background.
     async def recurring_loop():
         while True:
@@ -129,6 +133,24 @@ app.include_router(insights.router)
 app.include_router(dashboard.router)
 app.include_router(settings.router)
 app.include_router(chat.router)
+
+@app.post("/cron/recurring")
+def run_recurring_cron(authorization: str | None = Header(default=None)):
+    cron_secret = os.getenv("CRON_SECRET", "").strip()
+    if not cron_secret or authorization != f"Bearer {cron_secret}":
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid cron secret.")
+
+    db = SessionLocal()
+    try:
+        reminders = create_bill_reminders(db)
+        result = generate_due_transactions(db, include_unpaid_bills=True)
+        return {
+            "reminders": reminders,
+            "created_transactions": result["created"],
+            "skipped_transactions": result["skipped"],
+        }
+    finally:
+        db.close()
 
 @app.get("/")
 def home():
