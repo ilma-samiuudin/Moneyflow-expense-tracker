@@ -64,11 +64,18 @@ app = FastAPI(lifespan=lifespan)
 
 # Set CORS_ORIGINS in the environment (comma separated) to allow a deployed
 # frontend; local development origins stay allowed by default.
-ALLOWED_ORIGINS = [
+configured_origins = [
     origin.strip()
     for origin in os.getenv("CORS_ORIGINS", "").split(",")
     if origin.strip()
-] or [
+]
+frontend_host = os.getenv("FRONTEND_HOST", "").strip().rstrip("/")
+if frontend_host:
+    if not frontend_host.startswith(("http://", "https://")):
+        frontend_host = f"https://{frontend_host}"
+    configured_origins.append(frontend_host)
+
+ALLOWED_ORIGINS = configured_origins or [
     "http://localhost:3000",
     "http://localhost:5173",
     "http://127.0.0.1:3000",

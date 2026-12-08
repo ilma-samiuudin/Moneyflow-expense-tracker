@@ -28,7 +28,10 @@ import type {
 } from "@/lib/types"
 
 // Default: Vite proxy (/api -> backend). Set VITE_API_URL to call the backend directly.
-const baseURL = import.meta.env.VITE_API_URL ?? "/api"
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
+const baseURL = configuredApiUrl
+  ? (/^https?:\/\//i.test(configuredApiUrl) ? configuredApiUrl : `https://${configuredApiUrl}`)
+  : "/api"
 
 export const api = axios.create({
   baseURL,

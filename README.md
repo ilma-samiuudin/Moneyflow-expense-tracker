@@ -63,3 +63,14 @@ The chatbot is asked to use only the knowledge base and a fixed fallback when in
 The frontend sends API requests to `/api/...`. Vite forwards them to the backend at `127.0.0.1:8000`, so local development does not require CORS configuration. To connect directly to the backend instead, set `VITE_API_URL=http://127.0.0.1:8000` in `frontend/.env`.
 
 Login sessions are stored in the browser for 30 days by default. Change `ACCESS_TOKEN_EXPIRE_MINUTES` to use a different duration.
+
+## Deploy to Render with Neon
+
+The root `render.yaml` defines a free Render web service for the FastAPI backend and a free static site for the frontend. The frontend is configured to call the backend, and the backend allows requests from the deployed frontend.
+
+1. Create a PostgreSQL database on Neon and copy its connection string. Keep this value private.
+2. In Render, choose **New > Blueprint** and connect this GitHub repository on the `master` branch.
+3. When Render requests `DATABASE_URL`, paste the Neon connection string. Render generates `SECRET_KEY` automatically.
+4. Deploy the Blueprint. Do not commit the Neon connection string or add it to `backend/.env.example`.
+
+The backend runs `migrations.py` when it starts. Render's free web service can sleep when idle, so the first request after inactivity may take longer. Check Neon's free-plan limits and keep database backups; free-plan availability and limits can change.
