@@ -110,7 +110,7 @@ The application is deployed as a single Vercel project:
 - FastAPI runs in `api/index.py`
 - Requests beginning with `/api/` are forwarded to FastAPI
 - Neon PostgreSQL provides the database
-- Vercel Cron runs recurring transactions and bill reminders every six hours
+- Vercel Cron runs recurring transactions and bill reminders daily at 00:00 UTC
 
 ### Deploy Steps
 
