@@ -2,6 +2,7 @@ fastapi
 uvicorn
 pydantic[email]
 sqlalchemy
+psycopg[binary]
 psycopg2-binary
 python-jose[cryptography]
 bcrypt
