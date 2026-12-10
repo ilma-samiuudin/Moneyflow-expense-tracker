@@ -34,3 +34,5 @@ npm-debug.log*
 .kombai/
 .DS_Store
 Thumbs.db
+
+.vercel
