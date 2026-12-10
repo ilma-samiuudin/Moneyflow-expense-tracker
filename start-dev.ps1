@@ -1,12 +1,16 @@
 # Start the backend and frontend servers.
 
 $root = $PSScriptRoot
+$python = Join-Path $root ".venv\Scripts\python.exe"
+if (-not (Test-Path $python)) {
+    $python = "python"
+}
 
 Write-Host "Starting the backend on port 8000..." -ForegroundColor Cyan
 Start-Process powershell -ArgumentList @(
     "-NoExit",
     "-Command",
-    "cd '$root\backend'; python -m uvicorn main:app --port 8000 --host 0.0.0.0 --reload"
+    "cd '$root\backend'; & '$python' -m uvicorn main:app --port 8000 --host 0.0.0.0 --reload"
 )
 
 Start-Sleep -Seconds 4
