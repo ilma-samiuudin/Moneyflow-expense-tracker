@@ -94,8 +94,8 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
     .toUpperCase()
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen min-h-screen w-[260px] shrink-0 flex-col border-r border-sidebar-border/70 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_9%,var(--sidebar)),var(--sidebar)_64%)] px-4 py-5 md:flex">
+    <div className="flex min-h-dvh bg-background">
+      <aside className="sticky top-0 hidden h-dvh min-h-dvh w-[260px] shrink-0 flex-col border-r border-sidebar-border/70 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_9%,var(--sidebar)),var(--sidebar)_64%)] px-4 py-5 md:flex">
         <Link
           to="/about"
           className="block rounded-xl px-1.5 py-0.5 transition-colors hover:bg-sidebar-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -107,7 +107,7 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
         <div className="mb-2 mt-9 px-2">
           <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">Workspace</span>
         </div>
-        <nav className="flex flex-col gap-1" aria-label="Main">
+        <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" aria-label="Main">
           {navItems.map((item) => (
             <div key={item.to} className="contents">
               {item.to === "/settings" && (
@@ -151,17 +151,17 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
 
         <div className="mt-auto flex flex-col gap-3 border-t border-sidebar-border/70 pt-4">
           <div className="flex items-center gap-2.5 px-2 py-1.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-foreground">
-                {initials}
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-foreground">
+              {initials}
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[12.5px] font-medium">
+                {user?.name ?? "Account"}
               </span>
-              <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[12.5px] font-medium">
-                  {user?.name ?? "Account"}
-                </span>
-                <span className="block truncate text-[11px] text-muted-foreground">
-                  {user?.email ?? ""}
-                </span>
+              <span className="block truncate text-[11px] text-muted-foreground">
+                {user?.email ?? ""}
               </span>
+            </span>
           </div>
 
           <Button
