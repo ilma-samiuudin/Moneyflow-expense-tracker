@@ -142,8 +142,6 @@ python -c "import secrets; print(secrets.token_hex(32))"
 - CORS and security response headers are configured in the backend
 - The chatbot knowledge base is stored on the backend
 
-The Groq API key, Neon database URL, and JWT secret shown in a prior local `.env` file must be treated as exposed and rotated before production use.
-
 ## Project Structure
 
 ```text
