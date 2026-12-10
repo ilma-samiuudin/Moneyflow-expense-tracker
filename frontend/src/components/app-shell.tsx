@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import {
   Bot,
   Landmark,
-  LogOut,
   LayoutDashboard,
   ListOrdered,
   Moon,
@@ -22,8 +21,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { NotificationsBell } from "@/components/notifications/notifications-bell"
@@ -86,7 +83,6 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
   const location = useLocation()
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)
-  const clear = useAuthStore((state) => state.clear)
   const theme = usePrefsStore((state) => state.theme)
   const setTheme = usePrefsStore((state) => state.setTheme)
   const notificationsEnabled = usePrefsStore((state) => state.notificationsEnabled)
@@ -98,8 +94,8 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
     .toUpperCase()
 
   return (
-    <div className="flex min-h-svh bg-background">
-      <aside className="sticky top-0 hidden h-svh w-[260px] shrink-0 flex-col border-r border-sidebar-border/70 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_9%,var(--sidebar)),var(--sidebar)_64%)] px-4 py-5 md:flex">
+    <div className="flex min-h-screen bg-background">
+      <aside className="sticky top-0 hidden h-screen min-h-screen w-[260px] shrink-0 flex-col border-r border-sidebar-border/70 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_9%,var(--sidebar)),var(--sidebar)_64%)] px-4 py-5 md:flex">
         <Link
           to="/about"
           className="block rounded-xl px-1.5 py-0.5 transition-colors hover:bg-sidebar-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -154,15 +150,7 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
         </nav>
 
         <div className="mt-auto flex flex-col gap-3 border-t border-sidebar-border/70 pt-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <button
-                  type="button"
-                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-secondary/60"
-                />
-              }
-            >
+          <div className="flex items-center gap-2.5 px-2 py-1.5">
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-secondary text-[11px] font-semibold text-foreground">
                 {initials}
               </span>
@@ -174,23 +162,7 @@ export function AppShell({ onOpenChat }: { onOpenChat: () => void }) {
                   {user?.email ?? ""}
                 </span>
               </span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="surface-raised w-56">
-              <DropdownMenuLabel className="text-[11px] text-muted-foreground">
-                Signed in
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => {
-                  clear()
-                  navigate("/login", { replace: true })
-                }}
-              >
-                <LogOut className="size-4" />
-                Log out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          </div>
 
           <Button
             variant="ghost"
