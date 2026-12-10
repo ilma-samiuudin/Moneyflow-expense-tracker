@@ -7,10 +7,6 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 os.environ["VERCEL"] = "1"
 
-from migrations import run_migrations
-
-run_migrations()
-
 from main import app
 
 

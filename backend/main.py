@@ -32,7 +32,12 @@ def init_database(attempts: int = 5, delay: float = 3.0):
             time.sleep(delay)
 
 
-init_database()
+def initialize_runtime_database():
+    if not os.getenv("VERCEL"):
+        init_database()
+
+
+initialize_runtime_database()
 
 
 def run_recurring_job():

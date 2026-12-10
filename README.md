@@ -123,7 +123,10 @@ The application is deployed as a single Vercel project:
    - `CRON_SECRET`
    - `GROQ_API_KEY`
    - `GROQ_MODEL`
-5. Deploy the project.
+5. Run `python migrations.py` once from `backend/` with `DATABASE_URL` set for the target database.
+6. Deploy the project.
+
+Database migrations run as a one-time deployment step, not when a Vercel serverless function starts. This avoids repeating schema and data cleanup work on cold starts.
 
 `CORS_ORIGINS` is optional for same-project Vercel deployment. Set it only when the frontend and backend use separate domains.
 

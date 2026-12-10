@@ -1,6 +1,21 @@
 from datetime import datetime, timedelta
 
 import pytest
+import main
+
+
+def test_runtime_database_initialization_is_skipped_on_vercel(monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    called = False
+
+    def fail_if_called():
+        nonlocal called
+        called = True
+
+    monkeypatch.setattr(main, "init_database", fail_if_called)
+    main.initialize_runtime_database()
+
+    assert not called
 
 
 def create_test_account(client, auth, name, opening_balance=100000):
